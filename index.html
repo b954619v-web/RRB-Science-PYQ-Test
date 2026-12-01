@@ -2335,53 +2335,83 @@
           .toLowerCase();
       }
 
-      function mapTestToSyllabusKey(t) {
-        if (!t || !t.subject) return null;
+      function mapTestToSyllabusKeys(t) {
+        if (!t || !t.subject) return [];
         var subjMap = {
           "Physics": "Physics (भौतिक विज्ञान)",
           "Chemistry": "Chemistry (रसायन विज्ञान)",
           "Biology": "Biology (जीव विज्ञान)"
         };
         var sName = subjMap[t.subject];
-        if (!sName) return null;
+        if (!sName) return [];
         var subjArr = S.find(function(x) { return x[0] === sName; });
-        if (!subjArr) return null;
+        if (!subjArr) return [];
 
         var hiNorm = normChName(t.titleHi);
         var enNorm = normChName(t.titleEn);
 
-        // Aliases for slight naming differences
+        // Special multi-chapter test: Human Eye & Prism (Science Magnet)
+        if (sName === "Physics (भौतिक विज्ञान)" && (enNorm === "humaneye&prism" || enNorm === "humaneyeprism" || hiNorm === "मानवनेत्रएवंप्रिज्म")) {
+          return [sName + "|Human Eye", sName + "|Prism"];
+        }
+
+        // Exact aliases for English and Hindi chapter names (avoids substring collisions)
         var aliases = {
           "unitsmeasurements": "unitmeasurement",
+          "units&measurements": "unitmeasurement",
           "unitsandmeasurements": "unitmeasurement",
-          "atomsandmolecules": "atommolecule",
+          "forcelawsofmotion": "force&lawsofmotion",
+          "forceandlawsofmotion": "force&lawsofmotion",
           "atoms&molecules": "atommolecule",
+          "atomsandmolecules": "atommolecule",
+          "atom&molecule": "atommolecule",
           "structureofatom": "atomicstructure",
-          "chemicalreactionsandequations": "chemicalreactions",
           "chemicalreactions&equations": "chemicalreactions",
+          "chemicalreactionsandequations": "chemicalreactions",
           "acidsbasessalts": "acidbasesalt",
           "acidsbasesandsalts": "acidbasesalt",
           "metalsnonmetals": "metalsnonmetals",
-          "carbonanditscompounds": "carbonitscompound",
+          "metalsandnonmetals": "metalsnonmetals",
           "carbon&itscompounds": "carbonitscompound",
+          "carbonanditscompounds": "carbonitscompound",
           "magneticeffectsofcurrent": "magneticeffectofelectriccurrent",
+          "magneticeffectofcurrent": "magneticeffectofelectriccurrent",
           "reproductioninorganisms": "reproductioninorganism",
-          "उत्तक": "उतक",
-          "ऊतक": "उतक",
+          "बलऔरगतिकेनियम": "बलएवंगतिकेनियम",
+          "पृथ्वीएकतंत्र": "earthasasystem",
+          "परमाणुकीसंरचना": "atomicstructure",
           "परमाणुकीसंरचनाstructureofatom": "atomicstructure",
-          "परमाणुकीसंरचना": "atomicstructure"
+          "रासायनिकअभिक्रियाएँऔरसमीकरण": "chemicalreactions",
+          "रासायनिकअभिक्रियाएँऔरसमीकरणणण": "chemicalreactions",
+          "पदार्थmatter": "matter",
+          "पदार्थकावर्गीकरणclassificationofmatter": "classificationofmatter",
+          "परमाणुएवंअणुatom&molecule": "atommolecule",
+          "परमाणुएवंअणुatommolecule": "atommolecule",
+          "रासायनिकअभिक्रियाएँऔरसमीकरणchemicalreactions&equations": "chemicalreactions",
+          "रासायनिकअभिक्रियाएँऔरसमीकरणchemicalreactionsandequations": "chemicalreactions",
+          "अम्लक्षारकएवंलवणacidsbasesandsalts": "acidbasesalt",
+          "धातुएवंअधातुmetalsandnonmetals": "metalsnonmetals",
+          "कार्बनएवंइसकेयौगिकcarbon&itscompounds": "carbonitscompound",
+          "कार्बनएवंइसकेयौगिकcarbonitscompounds": "carbonitscompound",
+          "ऊतक": "उत्तक",
+          "उतक": "उत्तक"
         };
         var enAlias = aliases[enNorm] || enNorm;
+        var hiAlias = aliases[hiNorm] || hiNorm;
 
         for (var i = 0; i < subjArr[1].length; i++) {
           var ch = subjArr[1][i];
           var cEn = normChName(ch[0]);
           var cHi = normChName(ch[1]);
-          if (cEn === enNorm || cEn === enAlias || cHi === hiNorm || (hiNorm && cHi && (hiNorm.indexOf(cHi) !== -1 || cHi.indexOf(hiNorm) !== -1)) || (hiNorm && hiNorm.indexOf(cEn) !== -1)) {
-            return sName + "|" + ch[0];
+          var cEnClean = cEn.replace(/&/g, "");
+          if (
+            cEn === enNorm || cEn === enAlias || cEnClean === enAlias || cEnClean === hiAlias ||
+            cHi === hiNorm || cHi === hiAlias
+          ) {
+            return [sName + "|" + ch[0]];
           }
         }
-        return null;
+        return [];
       }
 
       window.syncRailPathToSyllabus = function(progressObj, justFinishedTest) {
@@ -2411,19 +2441,21 @@
         var groups = {};
         TESTS_DATA.forEach(function(t) {
           if (t.category !== "pyq" && t.category !== "sm" && t.category !== "notes") return;
-          var k = mapTestToSyllabusKey(t);
-          if (!k) return;
-          var gk = t.category + "::" + k;
-          if (!groups[gk]) groups[gk] = { cat: t.category, key: k, ids: [] };
-          groups[gk].ids.push(t.id);
+          var keys = mapTestToSyllabusKeys(t);
+          if (!keys || !keys.length) return;
+          keys.forEach(function(k) {
+            var gk = t.category + "::" + k;
+            if (!groups[gk]) groups[gk] = { cat: t.category, key: k, ids: [] };
+            groups[gk].ids.push(t.id);
+          });
         });
 
         var colByCat = { pyq: 2, sm: 5, notes: 4 }; // 2=PYQs, 5=Test, 4=2nd Rev
         var updated = false;
         Object.keys(groups).forEach(function(gk) {
           var g = groups[gk];
-          var allDone = g.ids.length > 0 && g.ids.every(function(id) { return Boolean(prog[id]); });
-          if (allDone) {
+          var anyAttempted = g.ids.length > 0 && g.ids.some(function(id) { return Boolean(prog[id]); });
+          if (anyAttempted) {
             var syId = g.key + "#" + colByCat[g.cat];
             if (!st.sy[syId]) {
               st.sy[syId] = today();
