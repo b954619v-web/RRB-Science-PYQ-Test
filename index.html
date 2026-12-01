@@ -4,6 +4,340 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>RailPath</title>
+  <style id="rp-offline-css">
+    *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e2e8f0;}
+    body{margin:0;line-height:1.5;}
+    button,input,select,textarea{font-family:inherit;font-size:100%;color:inherit;}
+    .space-y-2>*+*{margin-top:0.5rem;}
+    .space-y-2\.5>*+*{margin-top:0.625rem;}
+    .space-y-3>*+*{margin-top:0.75rem;}
+    .space-y-4>*+*{margin-top:1rem;}
+    .divide-y>*+*{border-top-width:1px;border-top-style:solid;border-color:#f1f5f9;}
+.absolute{position:absolute;}
+.bg-amber-100{background-color:#fef3c7;}
+.bg-amber-50{background-color:#fffbeb;}
+.bg-amber-50\/70{background-color:rgba(255,251,235,0.7);}
+.bg-amber-500{background-color:#f59e0b;}
+.bg-black\/50{background-color:rgba(0,0,0,0.5);}
+.bg-emerald-100{background-color:#d1fae5;}
+.bg-emerald-50{background-color:#ecfdf5;}
+.bg-emerald-50\/60{background-color:rgba(236,253,245,0.6);}
+.bg-emerald-500{background-color:#10b981;}
+.bg-emerald-600{background-color:#059669;}
+.bg-indigo-100{background-color:#e0e7ff;}
+.bg-indigo-50{background-color:#eef2ff;}
+.bg-indigo-50\/70{background-color:rgba(238,242,255,0.7);}
+.bg-indigo-600{background-color:#4f46e5;}
+.bg-purple-100{background-color:#f3e8ff;}
+.bg-purple-50{background-color:#faf5ff;}
+.bg-purple-600{background-color:#9333ea;}
+.bg-rose-100{background-color:#ffe4e6;}
+.bg-rose-50{background-color:#fff1f2;}
+.bg-rose-50\/60{background-color:rgba(255,241,242,0.6);}
+.bg-rose-500{background-color:#f43f5e;}
+.bg-rose-600{background-color:#e11d48;}
+.bg-slate-100{background-color:#f1f5f9;}
+.bg-slate-200{background-color:#e2e8f0;}
+.bg-slate-50{background-color:#f8fafc;}
+.bg-slate-800{background-color:#1e293b;}
+.bg-slate-900\/40{background-color:rgba(15,23,42,0.4);}
+.bg-slate-900\/50{background-color:rgba(15,23,42,0.5);}
+.bg-slate-900\/75{background-color:rgba(15,23,42,0.75);}
+.bg-slate-900\/90{background-color:rgba(15,23,42,0.9);}
+.bg-white{background-color:#ffffff;}
+.bg-white\/15{background-color:rgba(255,255,255,0.15);}
+.bg-white\/30{background-color:rgba(255,255,255,0.3);}
+.bg-white\/70{background-color:rgba(255,255,255,0.7);}
+.bg-white\/80{background-color:rgba(255,255,255,0.8);}
+.bg-white\/95{background-color:rgba(255,255,255,0.95);}
+.block{display:block;}
+.border{border-width:1px;border-style:solid;}
+.border-2{border-width:2px;border-style:solid;}
+.border-amber-100{border-color:#fef3c7;}
+.border-amber-200{border-color:#fde68a;}
+.border-amber-300{border-color:#fcd34d;}
+.border-b{border-bottom-width:1px;border-bottom-style:solid;}
+.border-emerald-100{border-color:#d1fae5;}
+.border-emerald-200{border-color:#a7f3d0;}
+.border-emerald-600{border-color:#059669;}
+.border-indigo-100{border-color:#e0e7ff;}
+.border-indigo-200{border-color:#c7d2fe;}
+.border-indigo-600{border-color:#4f46e5;}
+.border-purple-200{border-color:#e9d5ff;}
+.border-r{border-right-width:1px;border-right-style:solid;}
+.border-rose-100{border-color:#ffe4e6;}
+.border-rose-200{border-color:#fecdd3;}
+.border-slate-100{border-color:#f1f5f9;}
+.border-slate-200{border-color:#e2e8f0;}
+.border-slate-200\/70{border-color:rgba(226,232,240,0.7);}
+.border-slate-200\/80{border-color:rgba(226,232,240,0.8);}
+.border-slate-200\/90{border-color:rgba(226,232,240,0.9);}
+.border-slate-300{border-color:#cbd5e1;}
+.border-t{border-top-width:1px;border-top-style:solid;}
+.border-white\/60{border-color:rgba(255,255,255,0.6);}
+.bottom-5{bottom:1.25rem;}
+.bottom-6{bottom:1.5rem;}
+.col-span-2{grid-column:span 2 / span 2;}
+.col-span-full{grid-column:span full / span full;}
+.cursor-pointer{cursor:pointer;}
+.fixed{position:fixed;}
+.flex{display:flex;}
+.flex-1{flex:1 1 0%;}
+.flex-col{flex-direction:column;}
+.flex-wrap{flex-wrap:wrap;}
+.font-bold{font-weight:700;}
+.font-medium{font-weight:500;}
+.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+.font-semibold{font-weight:600;}
+.gap-0\.5{gap:0.125rem;}
+.gap-1{gap:0.25rem;}
+.gap-1\.5{gap:0.375rem;}
+.gap-2{gap:0.5rem;}
+.gap-2\.5{gap:0.625rem;}
+.gap-3{gap:0.75rem;}
+.gap-4{gap:1rem;}
+.grid{display:grid;}
+.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr));}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+.h-1\.5{height:0.375rem;}
+.h-10{height:2.5rem;}
+.h-2\.5{height:0.625rem;}
+.h-3\.5{height:0.875rem;}
+.h-4{height:1rem;}
+.h-5{height:1.25rem;}
+.h-6{height:1.5rem;}
+.h-7{height:1.75rem;}
+.h-8{height:2rem;}
+.h-9{height:2.25rem;}
+.h-auto{height:auto;}
+.h-full{height:100%;}
+.h-screen{height:100vw;}
+.hidden{display:none;}
+.inline{display:inline;}
+.inline-block{display:inline-block;}
+.inline-flex{display:inline-flex;}
+.inset-0{inset:0px;}
+.items-center{align-items:center;}
+.items-end{align-items:flex-end;}
+.items-start{align-items:flex-start;}
+.justify-between{justify-content:space-between;}
+.justify-center{justify-content:center;}
+.justify-end{justify-content:flex-end;}
+.leading-relaxed{line-height:1.625;}
+.left-0{left:0px;}
+.left-1\/2{left:1/2;}
+.left-3\.5{left:0.875rem;}
+.max-w-3xl{max-width:48rem;}
+.max-w-4xl{max-width:56rem;}
+.max-w-5xl{max-width:64rem;}
+.max-w-7xl{max-width:80rem;}
+.max-w-full{max-width:100%;}
+.max-w-md{max-width:28rem;}
+.mb-1{margin-bottom:0.25rem;}
+.mb-1\.5{margin-bottom:0.375rem;}
+.mb-2{margin-bottom:0.5rem;}
+.mb-3{margin-bottom:0.75rem;}
+.mb-3\.5{margin-bottom:0.875rem;}
+.mb-4{margin-bottom:1rem;}
+.mb-5{margin-bottom:1.25rem;}
+.mb-6{margin-bottom:1.5rem;}
+.min-h-screen{min-height:100vh;}
+.min-w-0{min-width:0px;}
+.ml-auto{margin-left:auto;}
+.mr-1\.5{margin-right:0.375rem;}
+.mt-0\.5{margin-top:0.125rem;}
+.mt-1{margin-top:0.25rem;}
+.mt-2{margin-top:0.5rem;}
+.mt-2\.5{margin-top:0.625rem;}
+.mt-3{margin-top:0.75rem;}
+.mt-3\.5{margin-top:0.875rem;}
+.mt-4{margin-top:1rem;}
+.mt-5{margin-top:1.25rem;}
+.mx-1\.5{margin-left:0.375rem;margin-right:0.375rem;}
+.mx-auto{margin-left:auto;margin-right:auto;}
+.overflow-hidden{overflow:hidden;}
+.overflow-y-auto{overflow-y:auto;}
+.p-0\.5{padding:0.125rem;}
+.p-1{padding:0.25rem;}
+.p-1\.5{padding:0.375rem;}
+.p-2{padding:0.5rem;}
+.p-2\.5{padding:0.625rem;}
+.p-3{padding:0.75rem;}
+.p-3\.5{padding:0.875rem;}
+.p-4{padding:1rem;}
+.p-5{padding:1.25rem;}
+.p-6{padding:1.5rem;}
+.p-8{padding:2rem;}
+.pb-2\.5{padding-bottom:0.625rem;}
+.pb-3{padding-bottom:0.75rem;}
+.pb-4{padding-bottom:1rem;}
+.pb-5{padding-bottom:1.25rem;}
+.pb-8{padding-bottom:2rem;}
+.pl-9{padding-left:2.25rem;}
+.pr-1{padding-right:0.25rem;}
+.pr-10{padding-right:2.5rem;}
+.pr-2{padding-right:0.5rem;}
+.pt-1{padding-top:0.25rem;}
+.pt-2{padding-top:0.5rem;}
+.pt-2\.5{padding-top:0.625rem;}
+.pt-3{padding-top:0.75rem;}
+.px-1\.5{padding-left:0.375rem;padding-right:0.375rem;}
+.px-2{padding-left:0.5rem;padding-right:0.5rem;}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem;}
+.px-3{padding-left:0.75rem;padding-right:0.75rem;}
+.px-3\.5{padding-left:0.875rem;padding-right:0.875rem;}
+.px-4{padding-left:1rem;padding-right:1rem;}
+.px-5{padding-left:1.25rem;padding-right:1.25rem;}
+.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem;}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem;}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem;}
+.py-10{padding-top:2.5rem;padding-bottom:2.5rem;}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem;}
+.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem;}
+.py-3{padding-top:0.75rem;padding-bottom:0.75rem;}
+.py-4{padding-top:1rem;padding-bottom:1rem;}
+.py-5{padding-top:1.25rem;padding-bottom:1.25rem;}
+.py-6{padding-top:1.5rem;padding-bottom:1.5rem;}
+.relative{position:relative;}
+.right-0{right:0px;}
+.right-2\.5{right:0.625rem;}
+.right-5{right:1.25rem;}
+.rounded{border-radius:0.25rem;}
+.rounded-2xl{border-radius:1rem;}
+.rounded-full{border-radius:9999px;}
+.rounded-lg{border-radius:0.5rem;}
+.rounded-md{border-radius:0.375rem;}
+.rounded-xl{border-radius:0.75rem;}
+.shadow-lg{box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1),0 4px 6px -4px rgb(0 0 0 / 0.1);}
+.shadow-sm{box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);}
+.shadow-xl{box-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1),0 8px 10px -6px rgb(0 0 0 / 0.1);}
+.shadow-xs{box-shadow:0 1px 2px 0 rgb(0 0 0 / 0.04);}
+.shrink-0{flex-shrink:0;}
+.sticky{position:sticky;}
+.text-2xl{font-size:1.5rem;line-height:2rem;}
+.text-\[10px\]{font-size:10px;}
+.text-\[11px\]{font-size:11px;}
+.text-\[9px\]{font-size:9px;}
+.text-amber-600{color:#d97706;}
+.text-amber-700{color:#b45309;}
+.text-amber-800{color:#92400e;}
+.text-amber-900{color:#78350f;}
+.text-base{font-size:1rem;line-height:1.5rem;}
+.text-center{text-align:center;}
+.text-emerald-600{color:#059669;}
+.text-emerald-700{color:#047857;}
+.text-emerald-800{color:#065f46;}
+.text-indigo-100{color:#e0e7ff;}
+.text-indigo-600{color:#4f46e5;}
+.text-indigo-700{color:#4338ca;}
+.text-indigo-800{color:#3730a3;}
+.text-left{text-align:left;}
+.text-lg{font-size:1.125rem;line-height:1.75rem;}
+.text-purple-700{color:#7e22ce;}
+.text-rose-600{color:#e11d48;}
+.text-rose-700{color:#be123c;}
+.text-rose-800{color:#9f1239;}
+.text-slate-400{color:#94a3b8;}
+.text-slate-500{color:#64748b;}
+.text-slate-600{color:#475569;}
+.text-slate-700{color:#334155;}
+.text-slate-800{color:#1e293b;}
+.text-slate-900{color:#0f172a;}
+.text-sm{font-size:0.875rem;line-height:1.25rem;}
+.text-white{color:#ffffff;}
+.text-xl{font-size:1.25rem;line-height:1.75rem;}
+.text-xs{font-size:0.75rem;line-height:1rem;}
+.top-0{top:0px;}
+.top-1\/2{top:1/2;}
+.top-11{top:2.75rem;}
+.transition{transition-property:all;transition-duration:150ms;}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.w-10{width:2.5rem;}
+.w-3\.5{width:0.875rem;}
+.w-4{width:1rem;}
+.w-56{width:14rem;}
+.w-6{width:1.5rem;}
+.w-64{width:16rem;}
+.w-7{width:1.75rem;}
+.w-8{width:2rem;}
+.w-9{width:2.25rem;}
+.w-full{width:100%;}
+.whitespace-nowrap{white-space:nowrap;}
+.z-20{z-index:20;}
+.z-30{z-index:30;}
+.z-40{z-index:40;}
+.z-50{z-index:50;}
+.z-\[9999\]{z-index:[9999];}
+@media (min-width:640px){
+.sm\:col-span-1{grid-column:span 1 / span 1;}
+.sm\:col-span-2{grid-column:span 2 / span 2;}
+.sm\:flex-row{flex-direction:row;}
+.sm\:gap-1\.5{gap:0.375rem;}
+.sm\:gap-2{gap:0.5rem;}
+.sm\:gap-2\.5{gap:0.625rem;}
+.sm\:gap-3{gap:0.75rem;}
+.sm\:gap-4{gap:1rem;}
+.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+.sm\:h-10{height:2.5rem;}
+.sm\:h-9{height:2.25rem;}
+.sm\:inline{display:inline;}
+.sm\:inline-flex{display:inline-flex;}
+.sm\:items-center{align-items:center;}
+.sm\:justify-end{justify-content:flex-end;}
+.sm\:mt-3{margin-top:0.75rem;}
+.sm\:p-3{padding:0.75rem;}
+.sm\:p-4{padding:1rem;}
+.sm\:p-5{padding:1.25rem;}
+.sm\:pt-3{padding-top:0.75rem;}
+.sm\:px-2{padding-left:0.5rem;padding-right:0.5rem;}
+.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem;}
+.sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem;}
+.sm\:px-4{padding-left:1rem;padding-right:1rem;}
+.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem;}
+.sm\:px-7{padding-left:1.75rem;padding-right:1.75rem;}
+.sm\:py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem;}
+.sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem;}
+.sm\:py-3{padding-top:0.75rem;padding-bottom:0.75rem;}
+.sm\:py-8{padding-top:2rem;padding-bottom:2rem;}
+.sm\:rounded-2xl{border-radius:1rem;}
+.sm\:rounded-xl{border-radius:0.75rem;}
+.sm\:text-2xl{font-size:1.5rem;line-height:2rem;}
+.sm\:text-\[11px\]{font-size:11px;}
+.sm\:text-base{font-size:1rem;line-height:1.5rem;}
+.sm\:text-lg{font-size:1.125rem;line-height:1.75rem;}
+.sm\:text-sm{font-size:0.875rem;line-height:1.25rem;}
+.sm\:text-xs{font-size:0.75rem;line-height:1rem;}
+.sm\:w-10{width:2.5rem;}
+.sm\:w-9{width:2.25rem;}
+.sm\:w-auto{width:auto;}
+}
+@media (min-width:768px){
+.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.md\:h-auto{height:auto;}
+.md\:inline{display:inline;}
+.md\:px-3{padding-left:0.75rem;padding-right:0.75rem;}
+.md\:py-2{padding-top:0.5rem;padding-bottom:0.5rem;}
+.md\:w-auto{width:auto;}
+}
+@media (min-width:1024px){
+.lg\:flex{display:flex;}
+.lg\:flex-col{flex-direction:column;}
+.lg\:flex-row{flex-direction:row;}
+.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+.lg\:h-full{height:100%;}
+.lg\:hidden{display:none;}
+.lg\:inline-flex{display:inline-flex;}
+.lg\:sticky{position:sticky;}
+}
+  </style>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,12 +383,17 @@
     body.dark-mode .opt-btn.bg-rose-50 { background-color: #881337 !important; border-color: #fb7185 !important; --tw-ring-color: rgba(251, 113, 133, 0.35) !important; }
     body.dark-mode .opt-btn .opt-html { color: #f1f5f9 !important; }
     body.dark-mode .bg-indigo-50 { background-color: #1e1b4b !important; }
+    body.dark-mode .bg-slate-50\/60 { background-color: #0f172a !important; color: #e2e8f0 !important; }
     body.dark-mode .bg-emerald-50 { background-color: #064e3b !important; color: #d1fae5 !important; }
     body.dark-mode .bg-rose-50 { background-color: #4c0519 !important; color: #ffe4e6 !important; }
-    body.dark-mode .bg-amber-50 { background-color: #451a03 !important; color: #fef3c7 !important; }
-    body.dark-mode .text-emerald-800, body.dark-mode .text-emerald-700 { color: #6ee7b7 !important; }
-    body.dark-mode .text-rose-800, body.dark-mode .text-rose-700 { color: #fda4af !important; }
+    body.dark-mode .bg-amber-50, body.dark-mode .bg-amber-50\/70 { background-color: #451a03 !important; color: #fef3c7 !important; border-color: #78350f !important; }
+    body.dark-mode .bg-emerald-100 { background-color: #065f46 !important; color: #d1fae5 !important; }
+    body.dark-mode .bg-rose-100 { background-color: #9f1239 !important; color: #ffe4e6 !important; }
+    body.dark-mode .text-emerald-900, body.dark-mode .text-emerald-800, body.dark-mode .text-emerald-700 { color: #6ee7b7 !important; }
+    body.dark-mode .text-rose-900, body.dark-mode .text-rose-800, body.dark-mode .text-rose-700 { color: #fda4af !important; }
+    body.dark-mode .text-indigo-900, body.dark-mode .text-indigo-800, body.dark-mode .text-indigo-700 { color: #c7d2fe !important; }
     body.dark-mode .text-amber-900, body.dark-mode .text-amber-800, body.dark-mode .text-amber-700 { color: #fcd34d !important; }
+    body.dark-mode #reviewList .opt-html { color: inherit !important; }
     body.dark-mode .q-html td, body.dark-mode .q-html th { border-color: #475569 !important; }
     body.dark-mode aside, body.dark-mode .topbar-nav { background-color: #1e293b !important; border-color: #334155 !important; }
     body.dark-mode .sidebar-link:hover { background-color: #334155 !important; }
@@ -248,6 +587,7 @@
             <button id="themeToggleBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer flex items-center justify-center shrink-0" title="डार्क / लाइट मोड बदलें">
               <span id="themeIcon">🌙</span><span id="themeLabel" class="sr-only">डार्क मोड</span>
             </button>
+            <span id="rp-offline-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap">📴 ऑफ़लाइन</span>
             <button id="btn-google-login" type="button" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
               <span>🔐</span><span>Google लॉग-इन</span>
             </button>
@@ -601,7 +941,11 @@
           <h2 class="text-2xl font-bold text-slate-800 mt-2" id="resTitle">परिणाम एवं समीक्षा</h2>
           <p class="text-sm text-slate-500 mt-0.5" id="resTimeInfo"></p>
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-0.5 bg-slate-100 rounded-xl p-1">
+            <button id="resFontDecBtn" type="button" class="px-2 py-1 rounded-lg hover:bg-white text-slate-700 text-xs font-bold cursor-pointer" title="फ़ॉन्ट छोटा करें">A-</button>
+            <button id="resFontIncBtn" type="button" class="px-2 py-1 rounded-lg hover:bg-white text-slate-700 text-xs font-bold cursor-pointer" title="फ़ॉन्ट बड़ा करें">A+</button>
+          </div>
           <button id="retryTestBtn" type="button" class="px-4 py-2 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold cursor-pointer">↻ पुनः प्रयास करें</button>
           <button id="backHomeBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold cursor-pointer">🏠 होम पर जाएं</button>
         </div>
@@ -1548,25 +1892,62 @@
     });
   </script>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+  <script>
+    (async function initCloudSyncModule() {
+      function updateOfflineBadge() {
+        const offBadge = document.getElementById("rp-offline-badge");
+        if (offBadge) offBadge.classList.toggle("hidden", navigator.onLine !== false);
+      }
+      updateOfflineBadge();
+      window.addEventListener("online", () => {
+        updateOfflineBadge();
+        if (!window.__rpFirebaseReady && window.__rpTryInitFirebase) {
+          window.__rpTryInitFirebase();
+        } else if (window.saveProgressToCloud) {
+          window.saveProgressToCloud();
+          if (window.syncAllMediaWithCloud) window.syncAllMediaWithCloud();
+        }
+      });
+      window.addEventListener("offline", updateOfflineBadge);
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAy2FPH6myW7kVl7TMiIE6vF0DAg-pz4xg",
-      authDomain: "rrb-test-2bac3.firebaseapp.com",
-      projectId: "rrb-test-2bac3",
-      storageBucket: "rrb-test-2bac3.firebasestorage.app",
-      messagingSenderId: "583230322185",
-      appId: "1:583230322185:web:5d4e99b6962b67723faad8",
-      measurementId: "G-56GDEES8SG"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+      let app, auth, db, provider, doc, getDoc, setDoc, deleteDoc, signInWithPopup, signOut, onAuthStateChanged;
+      async function loadFirebaseSdk() {
+        if (window.__rpFirebaseReady) return true;
+        if (navigator.onLine === false) return false;
+        try {
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+            import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js"),
+            import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+          ]);
+          const firebaseConfig = {
+            apiKey: "AIzaSyAy2FPH6myW7kVl7TMiIE6vF0DAg-pz4xg",
+            authDomain: "rrb-test-2bac3.firebaseapp.com",
+            projectId: "rrb-test-2bac3",
+            storageBucket: "rrb-test-2bac3.firebasestorage.app",
+            messagingSenderId: "583230322185",
+            appId: "1:583230322185:web:5d4e99b6962b67723faad8",
+            measurementId: "G-56GDEES8SG"
+          };
+          app = appMod.initializeApp(firebaseConfig);
+          auth = authMod.getAuth(app);
+          provider = new authMod.GoogleAuthProvider();
+          signInWithPopup = authMod.signInWithPopup;
+          signOut = authMod.signOut;
+          onAuthStateChanged = authMod.onAuthStateChanged;
+          db = fsMod.getFirestore(app);
+          doc = fsMod.doc;
+          getDoc = fsMod.getDoc;
+          setDoc = fsMod.setDoc;
+          deleteDoc = fsMod.deleteDoc;
+          window.__rpFirebaseReady = true;
+          attachAuthListener();
+          return true;
+        } catch (err) {
+          console.warn("Offline mode: Firebase SDK skipped.", err);
+          return false;
+        }
+      }
 
     let currentUser = null;
 
@@ -1612,26 +1993,391 @@
       authToast.classList.remove("hidden");
     }
 
+    function setSyncStatus(text) {
+      if (syncBadge) syncBadge.textContent = text;
+      const stBadge = document.getElementById("st-sync-badge");
+      if (stBadge) {
+        stBadge.textContent = text;
+        stBadge.classList.toggle("hidden", !currentUser);
+      }
+    }
+
+    const APP_META_KEYS = {
+      pin: 'railpath_pdf_admin_pin_v1',
+      customData: 'railpath_admin_custom_data_v1',
+      notice: 'railpath_admin_notice_v1',
+      reports: 'railpath_question_reports_v1',
+      syllabusMap: 'railpath_custom_syllabus_map_v1',
+      mediaDeleted: 'railpath_cloud_deleted_media_v1'
+    };
+
+    function getDeletedMediaLog() {
+      try {
+        const d = JSON.parse(localStorage.getItem(APP_META_KEYS.mediaDeleted) || '{}');
+        return { pdfs: d.pdfs || {}, htmls: d.htmls || {} };
+      } catch (e) { return { pdfs: {}, htmls: {} }; }
+    }
+    function markMediaDeletedLocal(type, id) {
+      try {
+        const d = getDeletedMediaLog();
+        if (!d[type]) d[type] = {};
+        d[type][String(id)] = Date.now();
+        localStorage.setItem(APP_META_KEYS.mediaDeleted, JSON.stringify(d));
+      } catch (e) {}
+    }
+
+    function getAppSettingsForCloud() {
+      let notice = null, reports = [], customData = null, adminPin = null, customSyllabusMap = null;
+      try { notice = JSON.parse(localStorage.getItem(APP_META_KEYS.notice) || 'null'); } catch (e) {}
+      try { reports = JSON.parse(localStorage.getItem(APP_META_KEYS.reports) || '[]') || []; } catch (e) {}
+      try { customData = localStorage.getItem(APP_META_KEYS.customData); } catch (e) {}
+      try { adminPin = localStorage.getItem(APP_META_KEYS.pin); } catch (e) {}
+      try { customSyllabusMap = JSON.parse(localStorage.getItem(APP_META_KEYS.syllabusMap) || 'null'); } catch (e) {}
+      return {
+        darkMode: Boolean(state.darkMode),
+        fontSizePx: state.fontSizePx || 17,
+        notice,
+        reports,
+        adminPin,
+        customData,
+        customSyllabusMap,
+        updatedAt: Date.now()
+      };
+    }
+
+    function applyAppSettingsFromCloud(cloudApp) {
+      if (!cloudApp || typeof cloudApp !== 'object') return false;
+      let changed = false;
+      if (typeof cloudApp.darkMode === 'boolean' && cloudApp.darkMode !== state.darkMode) {
+        state.darkMode = cloudApp.darkMode;
+        try { localStorage.setItem('rrb_sci_theme', state.darkMode ? 'dark' : 'light'); } catch (e) {}
+        changed = true;
+      }
+      if (typeof cloudApp.fontSizePx === 'number' && cloudApp.fontSizePx >= 12 && cloudApp.fontSizePx <= 34 && cloudApp.fontSizePx !== state.fontSizePx) {
+        state.fontSizePx = cloudApp.fontSizePx;
+        try { localStorage.setItem('rrb_sci_fontsize', String(state.fontSizePx)); } catch (e) {}
+        changed = true;
+      }
+      if (changed) applyThemeAndFont();
+
+      if (cloudApp.notice && typeof cloudApp.notice === 'object') {
+        try { localStorage.setItem(APP_META_KEYS.notice, JSON.stringify(cloudApp.notice)); } catch (e) {}
+      }
+      if (Array.isArray(cloudApp.reports)) {
+        try {
+          const localReports = JSON.parse(localStorage.getItem(APP_META_KEYS.reports) || '[]') || [];
+          const repMap = {};
+          localReports.forEach(r => { if (r && r.id) repMap[String(r.id)] = r; });
+          cloudApp.reports.forEach(r => { if (r && r.id) repMap[String(r.id)] = r; });
+          const mergedReports = Object.values(repMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          localStorage.setItem(APP_META_KEYS.reports, JSON.stringify(mergedReports));
+        } catch (e) {}
+      }
+      if (typeof cloudApp.adminPin === 'string' && cloudApp.adminPin.trim()) {
+        try { localStorage.setItem(APP_META_KEYS.pin, cloudApp.adminPin); } catch (e) {}
+      }
+      if (typeof cloudApp.customData === 'string') {
+        try { localStorage.setItem(APP_META_KEYS.customData, cloudApp.customData); } catch (e) {}
+      }
+      if (cloudApp.customSyllabusMap && typeof cloudApp.customSyllabusMap === 'object') {
+        try {
+          const localMap = JSON.parse(localStorage.getItem(APP_META_KEYS.syllabusMap) || '{}') || {};
+          const mergedMap = Object.assign({}, cloudApp.customSyllabusMap, localMap);
+          localStorage.setItem(APP_META_KEYS.syllabusMap, JSON.stringify(mergedMap));
+        } catch (e) {}
+      }
+      if (window.railpathMediaBridge && window.railpathMediaBridge.refreshMetaUI) {
+        window.railpathMediaBridge.refreshMetaUI();
+      }
+      return false;
+    }
+
+    function blobToDataUrlCloud(blob) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onloadend = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+    }
+
+    const PDF_CHUNK_SIZE = 650000;
+
+    async function uploadPdfRecordToFirestore(uid, p) {
+      if (!p || !p.id || !p.blob) return;
+      const dataUrl = await blobToDataUrlCloud(p.blob);
+      const chunks = [];
+      for (let i = 0; i < dataUrl.length; i += PDF_CHUNK_SIZE) {
+        chunks.push(dataUrl.slice(i, i + PDF_CHUNK_SIZE));
+      }
+      for (let i = 0; i < chunks.length; i++) {
+        await setDoc(doc(db, "users", uid, "data", `railpath_pdf_${p.id}_c_${i}`), { data: chunks[i] });
+      }
+      await setDoc(doc(db, "users", uid, "data", `railpath_pdf_${p.id}`), {
+        id: p.id,
+        title: p.title || '',
+        subject: p.subject || 'General',
+        chapterTag: p.chapterTag || '',
+        fileName: p.fileName || 'file.pdf',
+        size: p.size || p.blob.size || 0,
+        uploadedAt: p.uploadedAt || Date.now(),
+        order: typeof p.order === 'number' ? p.order : 0,
+        chunkCount: chunks.length,
+        updatedAt: Date.now()
+      });
+    }
+
+    async function downloadPdfRecordFromFirestore(uid, id) {
+      const metaSnap = await getDoc(doc(db, "users", uid, "data", `railpath_pdf_${id}`));
+      if (!metaSnap.exists()) return null;
+      const meta = metaSnap.data();
+      const count = meta.chunkCount || 0;
+      let dataUrl = '';
+      for (let i = 0; i < count; i++) {
+        const cSnap = await getDoc(doc(db, "users", uid, "data", `railpath_pdf_${id}_c_${i}`));
+        if (!cSnap.exists()) return null;
+        dataUrl += (cSnap.data().data || '');
+      }
+      if (!dataUrl) return null;
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      return {
+        id: meta.id,
+        title: meta.title,
+        subject: meta.subject,
+        chapterTag: meta.chapterTag || '',
+        fileName: meta.fileName,
+        size: meta.size || blob.size,
+        uploadedAt: meta.uploadedAt || Date.now(),
+        order: meta.order,
+        blob
+      };
+    }
+
+    window.syncPdfToCloud = async function (rec) {
+      if (!currentUser || !rec || !rec.id) return;
+      try {
+        setSyncStatus("⏳ PDF सिंक...");
+        await uploadPdfRecordToFirestore(currentUser.uid, rec);
+        const idxRef = doc(db, "users", currentUser.uid, "data", "railpath_media_index");
+        const idxSnap = await getDoc(idxRef);
+        const idx = idxSnap.exists() ? idxSnap.data() : {};
+        const pdfIds = Array.isArray(idx.pdfIds) ? idx.pdfIds.slice() : [];
+        if (!pdfIds.includes(rec.id)) pdfIds.push(rec.id);
+        const deletedPdfs = Object.assign({}, idx.deletedPdfs || {});
+        delete deletedPdfs[String(rec.id)];
+        await setDoc(idxRef, { pdfIds, deletedPdfs, updatedAt: Date.now() }, { merge: true });
+        setSyncStatus("☁️ सिंक्ड");
+      } catch (err) {
+        console.error("PDF cloud sync error:", err);
+        setSyncStatus("⚠️ सिंक त्रुटि");
+      }
+    };
+
+    window.deletePdfFromCloud = async function (id) {
+      markMediaDeletedLocal('pdfs', id);
+      if (!currentUser || !id) return;
+      try {
+        setSyncStatus("⏳ सेव हो रहा है...");
+        const metaRef = doc(db, "users", currentUser.uid, "data", `railpath_pdf_${id}`);
+        const metaSnap = await getDoc(metaRef);
+        if (metaSnap.exists()) {
+          const count = metaSnap.data().chunkCount || 0;
+          for (let i = 0; i < count; i++) {
+            await deleteDoc(doc(db, "users", currentUser.uid, "data", `railpath_pdf_${id}_c_${i}`)).catch(() => {});
+          }
+          await deleteDoc(metaRef).catch(() => {});
+        }
+        const idxRef = doc(db, "users", currentUser.uid, "data", "railpath_media_index");
+        const idxSnap = await getDoc(idxRef);
+        const idx = idxSnap.exists() ? idxSnap.data() : {};
+        const pdfIds = (Array.isArray(idx.pdfIds) ? idx.pdfIds : []).filter(x => String(x) !== String(id));
+        const deletedPdfs = Object.assign({}, idx.deletedPdfs || {}, { [String(id)]: Date.now() });
+        await setDoc(idxRef, { pdfIds, deletedPdfs, updatedAt: Date.now() }, { merge: true });
+        setSyncStatus("☁️ सिंक्ड");
+      } catch (err) {
+        console.error("PDF cloud delete error:", err);
+        setSyncStatus("⚠️ सिंक त्रुटि");
+      }
+    };
+
+    window.syncHtmlSectionToCloud = async function (rec) {
+      if (!currentUser || !rec || !rec.id) return;
+      try {
+        setSyncStatus("⏳ सेव हो रहा है...");
+        await setDoc(doc(db, "users", currentUser.uid, "data", `railpath_html_${rec.id}`), {
+          id: rec.id,
+          title: rec.title || '',
+          html: rec.html || '',
+          createdAt: rec.createdAt || Date.now(),
+          updatedAt: Date.now()
+        });
+        const idxRef = doc(db, "users", currentUser.uid, "data", "railpath_media_index");
+        const idxSnap = await getDoc(idxRef);
+        const idx = idxSnap.exists() ? idxSnap.data() : {};
+        const htmlIds = Array.isArray(idx.htmlIds) ? idx.htmlIds.slice() : [];
+        if (!htmlIds.includes(rec.id)) htmlIds.push(rec.id);
+        const deletedHtmls = Object.assign({}, idx.deletedHtmls || {});
+        delete deletedHtmls[String(rec.id)];
+        await setDoc(idxRef, { htmlIds, deletedHtmls, updatedAt: Date.now() }, { merge: true });
+        setSyncStatus("☁️ सिंक्ड");
+      } catch (err) {
+        console.error("HTML section cloud sync error:", err);
+        setSyncStatus("⚠️ सिंक त्रुटि");
+      }
+    };
+
+    window.deleteHtmlSectionFromCloud = async function (id) {
+      markMediaDeletedLocal('htmls', id);
+      if (!currentUser || !id) return;
+      try {
+        setSyncStatus("⏳ सेव हो रहा है...");
+        await deleteDoc(doc(db, "users", currentUser.uid, "data", `railpath_html_${id}`)).catch(() => {});
+        const idxRef = doc(db, "users", currentUser.uid, "data", "railpath_media_index");
+        const idxSnap = await getDoc(idxRef);
+        const idx = idxSnap.exists() ? idxSnap.data() : {};
+        const htmlIds = (Array.isArray(idx.htmlIds) ? idx.htmlIds : []).filter(x => String(x) !== String(id));
+        const deletedHtmls = Object.assign({}, idx.deletedHtmls || {}, { [String(id)]: Date.now() });
+        await setDoc(idxRef, { htmlIds, deletedHtmls, updatedAt: Date.now() }, { merge: true });
+        setSyncStatus("☁️ सिंक्ड");
+      } catch (err) {
+        console.error("HTML section cloud delete error:", err);
+        setSyncStatus("⚠️ सिंक त्रुटि");
+      }
+    };
+
+    window.syncAllMediaWithCloud = async function () {
+      if (!currentUser || !window.railpathMediaBridge) return;
+      try {
+        const uid = currentUser.uid;
+        const bridge = window.railpathMediaBridge;
+        const idxRef = doc(db, "users", uid, "data", "railpath_media_index");
+        const idxSnap = await getDoc(idxRef);
+        const idx = idxSnap.exists() ? idxSnap.data() : {};
+        const cloudPdfIds = Array.isArray(idx.pdfIds) ? idx.pdfIds.slice() : [];
+        const cloudHtmlIds = Array.isArray(idx.htmlIds) ? idx.htmlIds.slice() : [];
+        const cloudDelPdfs = idx.deletedPdfs || {};
+        const cloudDelHtmls = idx.deletedHtmls || {};
+        const localDel = getDeletedMediaLog();
+
+        const localPdfs = await bridge.getAllPdfs();
+        const localHtmls = await bridge.getAllHtmlSections();
+        const localPdfMap = {}; localPdfs.forEach(p => { localPdfMap[String(p.id)] = p; });
+        const localHtmlMap = {}; localHtmls.forEach(h => { localHtmlMap[String(h.id)] = h; });
+
+        let idxDirty = false;
+        let uiDirty = false;
+
+        // Download cloud PDFs missing locally
+        for (const id of cloudPdfIds) {
+          const sid = String(id);
+          if (!localPdfMap[sid] && !localDel.pdfs[sid]) {
+            const rec = await downloadPdfRecordFromFirestore(uid, id);
+            if (rec) {
+              await bridge.savePdfRecordRaw(rec);
+              uiDirty = true;
+            }
+          }
+        }
+        // Remove locally deleted PDFs from cloud if deleted locally
+        for (const id of Object.keys(localDel.pdfs)) {
+          if (cloudPdfIds.some(x => String(x) === id)) {
+            await window.deletePdfFromCloud(id);
+          }
+        }
+        // Remove cloud-deleted PDFs locally
+        for (const id of Object.keys(cloudDelPdfs)) {
+          if (localPdfMap[id] && (cloudDelPdfs[id] > (localPdfMap[id].uploadedAt || 0))) {
+            await bridge.deletePdfRecordRaw(localPdfMap[id].id);
+            uiDirty = true;
+          }
+        }
+        // Upload local PDFs missing in cloud
+        for (const p of localPdfs) {
+          const sid = String(p.id);
+          if (!cloudPdfIds.some(x => String(x) === sid) && !cloudDelPdfs[sid]) {
+            await uploadPdfRecordToFirestore(uid, p);
+            cloudPdfIds.push(p.id);
+            idxDirty = true;
+          }
+        }
+
+        // Download cloud HTML sections missing locally
+        for (const id of cloudHtmlIds) {
+          const sid = String(id);
+          if (!localHtmlMap[sid] && !localDel.htmls[sid]) {
+            const hSnap = await getDoc(doc(db, "users", uid, "data", `railpath_html_${id}`));
+            if (hSnap.exists()) {
+              const hd = hSnap.data();
+              await bridge.saveHtmlSectionRaw({ id: hd.id, title: hd.title, html: hd.html, createdAt: hd.createdAt || Date.now() });
+              uiDirty = true;
+            }
+          }
+        }
+        // Remove cloud-deleted HTML sections locally
+        for (const id of Object.keys(cloudDelHtmls)) {
+          if (localHtmlMap[id] && (cloudDelHtmls[id] > (localHtmlMap[id].createdAt || 0))) {
+            await bridge.deleteHtmlSectionRaw(localHtmlMap[id].id);
+            uiDirty = true;
+          }
+        }
+        // Upload local HTML sections missing in cloud
+        for (const h of localHtmls) {
+          const sid = String(h.id);
+          if (!cloudHtmlIds.some(x => String(x) === sid) && !cloudDelHtmls[sid]) {
+            await setDoc(doc(db, "users", uid, "data", `railpath_html_${h.id}`), {
+              id: h.id, title: h.title || '', html: h.html || '', createdAt: h.createdAt || Date.now(), updatedAt: Date.now()
+            });
+            cloudHtmlIds.push(h.id);
+            idxDirty = true;
+          }
+        }
+
+        if (idxDirty) {
+          await setDoc(idxRef, { pdfIds: cloudPdfIds, htmlIds: cloudHtmlIds, updatedAt: Date.now() }, { merge: true });
+        }
+        if (uiDirty && bridge.refreshMediaUI) {
+          await bridge.refreshMediaUI();
+        }
+      } catch (err) {
+        console.error("Media cloud sync error:", err);
+      }
+    };
+
     window.saveProgressToCloud = async function () {
       if (!currentUser) return;
       try {
-        syncBadge.textContent = "⏳ सेव हो रहा है...";
+        setSyncStatus("⏳ सेव हो रहा है...");
         const ref = doc(db, "users", currentUser.uid, "data", "rrb_sci_mock_1_35_progress");
-        await setDoc(ref, {
+        const payload = {
           progress: state.progress,
           negativeMarking: state.negativeMarking,
           pausedTest: state.pausedTest || null,
+          appSettings: getAppSettingsForCloud(),
           updatedAt: Date.now()
-        });
-        syncBadge.textContent = "☁️ सिंक्ड";
+        };
+        if (window.getSyllabusTrackerState) {
+          payload.syllabusTracker = window.getSyllabusTrackerState();
+        }
+        await setDoc(ref, payload, { merge: true });
+        setSyncStatus("☁️ सिंक्ड");
       } catch (err) {
         console.error("Cloud save error:", err);
-        syncBadge.textContent = "⚠️ सिंक त्रुटि";
+        setSyncStatus("⚠️ सिंक त्रुटि");
       }
     };
 
     btnLogin.addEventListener("click", async () => {
       authToast.classList.add("hidden");
+      if (navigator.onLine === false) {
+        showAuthError("आप अभी ऑफ़लाइन हैं। Google लॉग-इन के लिए इंटरनेट चालू करें (आपका ऑफ़लाइन डेटा सुरक्षित है)।");
+        return;
+      }
+      const ready = await loadFirebaseSdk();
+      if (!ready) {
+        showAuthError("इंटरनेट या Firebase से कनेक्ट नहीं हो पाया। ऑफ़लाइन मोड में अभ्यास जारी रखें।");
+        return;
+      }
       try {
         await signInWithPopup(auth, provider);
       } catch (err) {
@@ -1644,13 +2390,15 @@
       try {
         if (userProfileMenu) userProfileMenu.classList.add("hidden");
         if (userAvatarBtn) userAvatarBtn.setAttribute("aria-expanded", "false");
-        await signOut(auth);
+        if (auth && signOut) await signOut(auth);
       } catch (err) {
         console.error("Logout error:", err);
       }
     });
 
-    onAuthStateChanged(auth, async (user) => {
+    function attachAuthListener() {
+      if (!auth || !onAuthStateChanged) return;
+      onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
         btnLogin.classList.add("hidden");
@@ -1669,7 +2417,7 @@
         }
 
         try {
-          syncBadge.textContent = "⏳ लोड हो रहा है...";
+          setSyncStatus("⏳ लोड हो रहा है...");
           const ref = doc(db, "users", user.uid, "data", "rrb_sci_mock_1_35_progress");
           const snap = await getDoc(ref);
           const data = snap.exists() ? snap.data() : {};
@@ -1682,29 +2430,53 @@
           }
           saveProgress(true);
 
-          if (Object.keys(state.progress).length > Object.keys(cloudProgress).length) {
-            await setDoc(ref, {
+          const stNeedsUpload = window.applyCloudSyllabusTracker
+            ? window.applyCloudSyllabusTracker(data.syllabusTracker)
+            : false;
+
+          const appNeedsUpload = !data.appSettings;
+          if (data.appSettings) {
+            applyAppSettingsFromCloud(data.appSettings);
+          }
+
+          if (Object.keys(state.progress).length > Object.keys(cloudProgress).length || stNeedsUpload || appNeedsUpload) {
+            const uploadPayload = {
               progress: state.progress,
               negativeMarking: state.negativeMarking,
               pausedTest: state.pausedTest || null,
+              appSettings: getAppSettingsForCloud(),
               updatedAt: Date.now()
-            });
+            };
+            if (window.getSyllabusTrackerState) {
+              uploadPayload.syllabusTracker = window.getSyllabusTrackerState();
+            }
+            await setDoc(ref, uploadPayload, { merge: true });
           }
 
-          syncBadge.textContent = "☁️ सिंक्ड";
+          setSyncStatus("☁️ सिंक्ड");
           renderHome();
           if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus(state.progress);
+          if (window.syncAllMediaWithCloud) window.syncAllMediaWithCloud();
         } catch (err) {
           console.error("Cloud load error:", err);
-          syncBadge.textContent = "⚠️ लोड त्रुटि";
+          setSyncStatus("⚠️ लोड त्रुटि");
         }
       } else {
+        const stBadge = document.getElementById("st-sync-badge");
+        if (stBadge) stBadge.classList.add("hidden");
         btnLogin.classList.remove("hidden");
         profileBox.classList.add("hidden");
         profileBox.classList.remove("flex");
       }
     });
-  
+    }
+
+    window.__rpTryInitFirebase = loadFirebaseSdk;
+    loadFirebaseSdk();
+    })();
+  </script>
+
+  <script>
     // --- Theme (Dark Mode), Font Size & Analytics Dashboard ---
     function applyThemeAndFont() {
       document.documentElement.classList.toggle('dark-mode', Boolean(state.darkMode));
@@ -1718,6 +2490,10 @@
       if (label) label.textContent = state.darkMode ? 'लाइट मोड' : 'डार्क मोड';
       if (testThemeBtn) testThemeBtn.textContent = state.darkMode ? '☀️' : '🌙';
       document.documentElement.style.setProperty('--q-font-size', `${state.fontSizePx}px`);
+      const fDecBtn = document.getElementById('fontDecBtn');
+      const fIncBtn = document.getElementById('fontIncBtn');
+      if (fDecBtn) fDecBtn.title = `फ़ॉन्ट छोटा करें (${state.fontSizePx}px)`;
+      if (fIncBtn) fIncBtn.title = `फ़ॉन्ट बड़ा करें (${state.fontSizePx}px)`;
       const themeMeta = document.getElementById('rpThemeColorMeta') || document.querySelector('meta[name="theme-color"]');
       if (themeMeta) themeMeta.setAttribute('content', state.darkMode ? '#0f172a' : '#f1f5f9');
     }
@@ -1726,12 +2502,14 @@
       state.darkMode = !state.darkMode;
       try { localStorage.setItem('rrb_sci_theme', state.darkMode ? 'dark' : 'light'); } catch (e) {}
       applyThemeAndFont();
+      if (window.saveProgressToCloud) window.saveProgressToCloud();
     }
 
     function changeFontSize(delta) {
-      state.fontSizePx = Math.min(24, Math.max(14, (state.fontSizePx || 17) + delta));
+      state.fontSizePx = Math.min(34, Math.max(12, (state.fontSizePx || 17) + delta));
       try { localStorage.setItem('rrb_sci_fontsize', String(state.fontSizePx)); } catch (e) {}
       applyThemeAndFont();
+      if (window.saveProgressToCloud) window.saveProgressToCloud();
     }
 
     function renderAnalytics() {
@@ -1816,7 +2594,7 @@
       try {
         state.darkMode = localStorage.getItem('rrb_sci_theme') === 'dark';
         const savedFs = parseInt(localStorage.getItem('rrb_sci_fontsize') || '17', 10);
-        if (!isNaN(savedFs) && savedFs >= 14 && savedFs <= 24) state.fontSizePx = savedFs;
+        if (!isNaN(savedFs) && savedFs >= 12 && savedFs <= 34) state.fontSizePx = savedFs;
       } catch (e) {}
       applyThemeAndFont();
 
@@ -1827,8 +2605,98 @@
 
       const fDec = document.getElementById('fontDecBtn');
       const fInc = document.getElementById('fontIncBtn');
+      const rfDec = document.getElementById('resFontDecBtn');
+      const rfInc = document.getElementById('resFontIncBtn');
       if (fDec) fDec.addEventListener('click', () => changeFontSize(-2));
       if (fInc) fInc.addEventListener('click', () => changeFontSize(2));
+      if (rfDec) rfDec.addEventListener('click', () => changeFontSize(-2));
+      if (rfInc) rfInc.addEventListener('click', () => changeFontSize(2));
+
+      // --- Mobile Swipe & Desktop Keyboard Shortcuts inside Test View ---
+      function isAnyTestModalOpen() {
+        const modalIds = ['submitModal', 'mobilePaletteModal', 'pauseModal', 'reportModal'];
+        return modalIds.some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+      }
+      function isTestViewActive() {
+        const tv = document.getElementById('testView');
+        return Boolean(tv && !tv.classList.contains('hidden') && state.activeTest && !isAnyTestModalOpen());
+      }
+
+      const tvEl = document.getElementById('testView');
+      if (tvEl) {
+        let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+        tvEl.addEventListener('touchstart', (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          touchStartTime = Date.now();
+        }, { passive: true });
+
+        tvEl.addEventListener('touchend', (e) => {
+          if (!isTestViewActive() || !e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          const dt = Date.now() - touchStartTime;
+          if (dt > 650 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+          if (dx < 0 && state.currentIdx < state.activeTest.questions.length - 1) {
+            state.currentIdx++;
+            renderQuestion();
+            renderPalette();
+          } else if (dx > 0 && state.currentIdx > 0) {
+            state.currentIdx--;
+            renderQuestion();
+            renderPalette();
+          }
+        }, { passive: true });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (!isTestViewActive()) return;
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        const key = e.key;
+        const keyLower = key.toLowerCase();
+        const optKeys = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+        if (Object.prototype.hasOwnProperty.call(optKeys, keyLower)) {
+          const oi = optKeys[keyLower];
+          const q = state.activeTest.questions[state.currentIdx];
+          if (q && q.o && oi < q.o.length) {
+            e.preventDefault();
+            state.answers[state.currentIdx] = oi;
+            renderQuestion();
+            renderPalette();
+          }
+        } else if (key === 'ArrowRight') {
+          if (state.currentIdx < state.activeTest.questions.length - 1) {
+            e.preventDefault();
+            state.currentIdx++;
+            renderQuestion();
+            renderPalette();
+          }
+        } else if (key === 'ArrowLeft') {
+          if (state.currentIdx > 0) {
+            e.preventDefault();
+            state.currentIdx--;
+            renderQuestion();
+            renderPalette();
+          }
+        } else if (keyLower === 'm') {
+          e.preventDefault();
+          state.marked[state.currentIdx] = !state.marked[state.currentIdx];
+          renderQuestion();
+          renderPalette();
+        } else if (keyLower === 'c') {
+          e.preventDefault();
+          state.answers[state.currentIdx] = null;
+          renderQuestion();
+          renderPalette();
+        }
+      });
 
       const aBtn = document.getElementById('analyticsToggleBtn');
       const cABtn = document.getElementById('closeAnalyticsBtn');
@@ -1928,51 +2796,7 @@
       if (timedBtn) timedBtn.addEventListener('click', () => launchCustomMix(false));
       if (pracBtn) pracBtn.addEventListener('click', () => launchCustomMix(true));
 
-      document.addEventListener('keydown', (e) => {
-        const testView = document.getElementById('testView');
-        if (!testView || testView.classList.contains('hidden')) return;
-        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
-        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-        if (!document.getElementById('pauseModal').classList.contains('hidden')) return;
-        if (!document.getElementById('submitModal').classList.contains('hidden')) return;
-        if (!state.activeTest) return;
 
-        const key = e.key.toLowerCase();
-        const optMap = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
-        if (key in optMap) {
-          const oi = optMap[key];
-          const q = state.activeTest.questions[state.currentIdx];
-          if (q && oi < q.o.length) {
-            e.preventDefault();
-            state.answers[state.currentIdx] = oi;
-            renderQuestion();
-            renderPalette();
-          }
-        } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
-          e.preventDefault();
-          if (state.currentIdx < state.activeTest.questions.length - 1) {
-            state.currentIdx++;
-            renderQuestion();
-            renderPalette();
-          }
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          if (state.currentIdx > 0) {
-            state.currentIdx--;
-            renderQuestion();
-            renderPalette();
-          }
-        } else if (key === 'm') {
-          e.preventDefault();
-          state.marked[state.currentIdx] = !state.marked[state.currentIdx];
-          renderQuestion();
-          renderPalette();
-        } else if (key === 'v' && state.practiceMode) {
-          e.preventDefault();
-          state.revealed[state.currentIdx] = true;
-          renderQuestion();
-        }
-      });
     })();
 
   </script>
@@ -2378,6 +3202,8 @@
         <button type="button" data-admin-tab="html" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer">🌐 HTML सेक्शन</button>
         <button type="button" data-admin-tab="notice" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">📢 होम नोटिस</button>
         <button type="button" data-admin-tab="reports" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🚩 रिपोर्ट्स (<span id="adminReportCountBadge">0</span>)</button>
+        <button type="button" data-admin-tab="mapping" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🔗 सिलेबस लिंकिंग</button>
+        <button type="button" data-admin-tab="print" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🖨️ प्रिंट / PDF पेपर</button>
         <button type="button" data-admin-tab="backup" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">💾 बैकअप / रीस्टोर</button>
       </div>
 
@@ -2437,7 +3263,80 @@
         <div id="admReportsList" class="divide-y divide-slate-100 text-xs"></div>
       </section>
 
-      <!-- Tab 4: Backup & Restore -->
+      <!-- Tab 4: Syllabus Tracker Custom Mapping -->
+      <section id="adminTabMapping" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">🔗 Syllabus Tracker से सीधा टेस्ट लिंकिंग (Custom Mapping)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">किसी भी टेस्ट को Syllabus Tracker के मनचाहे विषय, अध्याय और कॉलम से जोड़ें — टेस्ट पूरा करते ही ट्रैकर अपने-आप अपडेट होगा।</p>
+            </div>
+            <button id="admMapSyncNowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer shrink-0">⚡ अभी सिंक करें</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select id="admMapCatFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm">
+              <option value="all">सभी श्रेणियाँ (201 टेस्ट)</option>
+              <option value="sm">Science Magnet</option>
+              <option value="pyq">PYQ 2025–26</option>
+              <option value="notes">Class Notes</option>
+            </select>
+            <input id="admMapTestSearch" type="text" placeholder="टेस्ट खोजें (नाम या अध्याय)..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
+          </div>
+          <div class="grid grid-cols-1 gap-2.5">
+            <select id="admMapTestSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <select id="admMapChapterSelect" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
+            <select id="admMapColSelect" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
+          </div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <p id="admMapStatus" class="text-xs font-semibold text-emerald-600"></p>
+            <button id="admMapSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold cursor-pointer">🔗 लिंक सेव करें</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
+          <h4 class="font-bold text-slate-800 text-xs sm:text-sm">सेव किए गए कस्टम सिलेबस लिंक</h4>
+          <div id="admMapList" class="divide-y divide-slate-100 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- Tab 5: Printable Test Paper Export -->
+      <section id="adminTabPrint" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm">🖨️ प्रिंटेबल टेस्ट पेपर एक्सपोर्ट (A4 Print / PDF Generator)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">किसी भी टेस्ट को साफ़ A4 प्रश्न-पत्र के रूप में प्रिंट करें, PDF में सेव करें या प्रिंटेबल HTML फ़ाइल डाउनलोड करें।</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <select id="admPrintCatFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm">
+            <option value="all">सभी श्रेणियाँ</option>
+            <option value="sm">Science Magnet</option>
+            <option value="pyq">PYQ 2025–26</option>
+            <option value="notes">Class Notes</option>
+          </select>
+          <input id="admPrintTestSearch" type="text" placeholder="टेस्ट खोजें..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
+        </div>
+        <select id="admPrintTestSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <select id="admPrintModeSelect" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm">
+            <option value="practice">प्रश्न + विकल्प (बिना उत्तर — प्रैक्टिस सेट)</option>
+            <option value="answer_key">प्रश्न + उत्तर कुंजी अंत में (Answer Key)</option>
+            <option value="solved">प्रश्न + उत्तर + पूरी व्याख्या (Solved Paper)</option>
+          </select>
+          <select id="admPrintLayoutSelect" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm">
+            <option value="1">1 कॉलम लेआउट (स्पष्ट)</option>
+            <option value="2">2 कॉलम कॉम्पैक्ट A4 (कम पेज)</option>
+          </select>
+          <input id="admPrintLimitInput" type="number" min="1" placeholder="प्रश्नों की संख्या (खाली = सभी)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
+        </div>
+        <input id="admPrintHeaderInput" type="text" value="RailPath — Railway Exam Practice Paper" placeholder="कस्टम हेडर / संस्थान का नाम" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <button id="admPrintOpenBtn" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold cursor-pointer">🖨️ प्रिंट / PDF सेव करें</button>
+          <button id="admPrintDownloadBtn" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer">📄 प्रिंटेबल HTML डाउनलोड करें</button>
+        </div>
+        <p id="admPrintStatus" class="text-xs font-semibold text-slate-600"></p>
+      </section>
+
+      <!-- Tab 6: Backup & Restore -->
       <section id="adminTabBackup" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
         <div>
           <h3 class="font-bold text-slate-900 text-sm">💾 पूरा डेटा बैकअप एवं रीस्टोर (.json)</h3>
@@ -2468,6 +3367,7 @@
             <p class="text-[11px] text-slate-500 truncate">Science, Maths, Reasoning & GA (NTPC, Group D, ALP, Tech)</p>
           </div>
         </div>
+        <span id="st-sync-badge" class="hidden shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">☁️ सिंक्ड</span>
       </div>
     </header>
     <div id="stMain">
@@ -2518,7 +3418,87 @@
       var KEY="rrb-prep-v2", st={sy:{},tasks:[],custom:{},cgoal:2}, open={}, prevScroll=0;
       try{var r=localStorage.getItem(KEY); if(r) st=JSON.parse(r)||st;}catch(e){}
       st.sy=st.sy||{}; st.tasks=st.tasks||[]; st.custom=st.custom||{}; st.cgoal=st.cgoal||2;
-      function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+      function save(skipCloud){
+        if(!skipCloud) st.updatedAt=Date.now();
+        try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}
+        if(!skipCloud && window.saveProgressToCloud){window.saveProgressToCloud();}
+      }
+      window.getSyllabusTrackerState=function(){
+        return {
+          sy: st.sy||{},
+          tasks: Array.isArray(st.tasks)?st.tasks:[],
+          custom: st.custom||{},
+          cgoal: st.cgoal||2,
+          updatedAt: st.updatedAt||0
+        };
+      };
+      window.applyCloudSyllabusTracker=function(cloudSt){
+        var hasLocalData=Boolean(
+          (st.sy && Object.keys(st.sy).length>0) ||
+          (st.tasks && st.tasks.length>0) ||
+          (st.custom && Object.keys(st.custom).length>0) ||
+          (st.cgoal && st.cgoal!==2)
+        );
+        if(!cloudSt || typeof cloudSt!=="object"){
+          return hasLocalData;
+        }
+        var cSy=(cloudSt.sy && typeof cloudSt.sy==="object")?cloudSt.sy:{};
+        var cTasks=Array.isArray(cloudSt.tasks)?cloudSt.tasks:[];
+        var cCustom=(cloudSt.custom && typeof cloudSt.custom==="object")?cloudSt.custom:{};
+        var cGoal=(typeof cloudSt.cgoal==="number" && cloudSt.cgoal>0)?cloudSt.cgoal:2;
+        var cUpdated=Number(cloudSt.updatedAt)||0;
+        var lUpdated=Number(st.updatedAt)||0;
+        var needsUpload=false;
+
+        if(!hasLocalData || (cUpdated>0 && cUpdated>=lUpdated && lUpdated>0)){
+          st={
+            sy: Object.assign({}, cSy),
+            tasks: cTasks.slice(),
+            custom: JSON.parse(JSON.stringify(cCustom)),
+            cgoal: cGoal,
+            updatedAt: cUpdated || Date.now()
+          };
+        } else if(lUpdated===0 && hasLocalData){
+          st.sy=Object.assign({}, cSy, st.sy);
+          var tMap={};
+          cTasks.forEach(function(t){if(t && t.id!==undefined) tMap[String(t.id)]=t;});
+          (st.tasks||[]).forEach(function(t){if(t && t.id!==undefined) tMap[String(t.id)]=t;});
+          st.tasks=Object.keys(tMap).map(function(k){return tMap[k];});
+          Object.keys(cCustom).forEach(function(subj){
+            var arr=(cCustom[subj]||[]).slice();
+            (st.custom[subj]||[]).forEach(function(ch){if(arr.indexOf(ch)===-1) arr.push(ch);});
+            st.custom[subj]=arr;
+          });
+          if(!st.cgoal || st.cgoal===2) st.cgoal=cGoal;
+          st.updatedAt=Date.now();
+          needsUpload=true;
+        } else if(lUpdated>cUpdated){
+          st.sy=Object.assign({}, cSy, st.sy);
+          var tMap2={};
+          cTasks.forEach(function(t){if(t && t.id!==undefined) tMap2[String(t.id)]=t;});
+          (st.tasks||[]).forEach(function(t){if(t && t.id!==undefined) tMap2[String(t.id)]=t;});
+          st.tasks=Object.keys(tMap2).map(function(k){return tMap2[k];});
+          Object.keys(cCustom).forEach(function(subj){
+            var arr2=(cCustom[subj]||[]).slice();
+            (st.custom[subj]||[]).forEach(function(ch){if(arr2.indexOf(ch)===-1) arr2.push(ch);});
+            st.custom[subj]=arr2;
+          });
+          st.updatedAt=Date.now();
+          needsUpload=true;
+        } else {
+          st={
+            sy: Object.assign({}, cSy),
+            tasks: cTasks.slice(),
+            custom: JSON.parse(JSON.stringify(cCustom)),
+            cgoal: cGoal,
+            updatedAt: cUpdated || Date.now()
+          };
+        }
+        if($("st_cin")) $("st_cin").value=st.cgoal;
+        save(true);
+        render();
+        return needsUpload;
+      };
       function $(i){return document.getElementById(i);}
       function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
       function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
@@ -2758,8 +3738,25 @@
           });
         });
 
+        var customMap = {};
+        try { customMap = JSON.parse(localStorage.getItem("railpath_custom_syllabus_map_v1") || "{}") || {}; } catch (e) {}
+
         var colByCat = { pyq: 2, sm: 5, notes: 4 }; // 2=PYQs, 5=Test, 4=2nd Rev
         var updated = false;
+
+        // First apply any custom admin chapter mappings
+        TESTS_DATA.forEach(function(t) {
+          var cm = customMap[t.id];
+          if (cm && cm.syllabusKey && prog[t.id]) {
+            var colIdx = (typeof cm.colIndex === "number" && cm.colIndex >= 0 && cm.colIndex < 6) ? cm.colIndex : (colByCat[t.category] || 5);
+            var syId = cm.syllabusKey + "#" + colIdx;
+            if (!st.sy[syId]) {
+              st.sy[syId] = today();
+              updated = true;
+            }
+          }
+        });
+
         Object.keys(groups).forEach(function(gk) {
           var g = groups[gk];
           var anyAttempted = g.ids.length > 0 && g.ids.some(function(id) { return Boolean(prog[id]); });
@@ -2781,6 +3778,14 @@
         }
       };
 
+      window.getSyllabusCatalog = function() {
+        return {
+          cols: COLS.slice(),
+          subjects: S.map(function(s, si) {
+            return { name: s[0], items: items(si) };
+          })
+        };
+      };
       $("openSyllabusTrackerBtn")?.addEventListener("click", window.openSyllabusTracker);
       $("backFromSyllabusBtn")?.addEventListener("click", window.closeSyllabusTracker);
       render();
@@ -3021,22 +4026,7 @@
         }
       })();
 
-      // Safe Service Worker registration when served over http(s)
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        try {
-          const swCode = `
-            const CACHE = 'railpath-v1';
-            self.addEventListener('install', e => { self.skipWaiting(); });
-            self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
-            self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-        } catch (e) {}
-      }
+      // Offline mode ready: inline CSS fallback + localStorage/IndexedDB persistence works on both https:// and file://
 
       // Install App floating/header button
       let deferredPrompt = null;
@@ -3288,6 +4278,7 @@
       }
       function setSavedPin(pin) {
         try { localStorage.setItem(PIN_KEY, pin); } catch (e) {}
+        if (window.saveProgressToCloud) window.saveProgressToCloud();
       }
       function escHtml(s) {
         return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -3322,7 +4313,7 @@
           req.onerror = () => reject(req.error);
         });
       }
-      async function saveHtmlSection(rec) {
+      async function saveHtmlSectionRaw(rec) {
         const db = await openDb();
         return new Promise((resolve, reject) => {
           const tx = db.transaction(HTML_STORE, 'readwrite');
@@ -3331,7 +4322,11 @@
           tx.onerror = () => reject(tx.error);
         });
       }
-      async function deleteHtmlSection(id) {
+      async function saveHtmlSection(rec) {
+        await saveHtmlSectionRaw(rec);
+        if (window.syncHtmlSectionToCloud) window.syncHtmlSectionToCloud(rec);
+      }
+      async function deleteHtmlSectionRaw(id) {
         const db = await openDb();
         return new Promise((resolve, reject) => {
           const tx = db.transaction(HTML_STORE, 'readwrite');
@@ -3339,6 +4334,10 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
+      }
+      async function deleteHtmlSection(id) {
+        await deleteHtmlSectionRaw(id);
+        if (window.deleteHtmlSectionFromCloud) window.deleteHtmlSectionFromCloud(id);
       }
       async function getAllPdfs() {
         const db = await openDb();
@@ -3358,7 +4357,7 @@
           req.onerror = () => reject(req.error);
         });
       }
-      async function savePdfRecord(rec) {
+      async function savePdfRecordRaw(rec) {
         const db = await openDb();
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -3367,7 +4366,11 @@
           tx.onerror = () => reject(tx.error);
         });
       }
-      async function deletePdfRecord(id) {
+      async function savePdfRecord(rec) {
+        await savePdfRecordRaw(rec);
+        if (window.syncPdfToCloud) window.syncPdfToCloud(rec);
+      }
+      async function deletePdfRecordRaw(id) {
         const db = await openDb();
         return new Promise((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -3375,6 +4378,10 @@
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
+      }
+      async function deletePdfRecord(id) {
+        await deletePdfRecordRaw(id);
+        if (window.deletePdfFromCloud) window.deletePdfFromCloud(id);
       }
 
       /* ---------- Admin UI Lock / Unlock ---------- */
@@ -3725,6 +4732,7 @@
       }
       function saveReports(arr) {
         try { localStorage.setItem(REPORTS_KEY, JSON.stringify(arr)); } catch (e) {}
+        if (window.saveProgressToCloud) window.saveProgressToCloud();
       }
 
       const reportModal = document.getElementById('reportQuestionModal');
@@ -3854,6 +4862,7 @@
         };
         try { localStorage.setItem(NOTICE_KEY, JSON.stringify(notice)); } catch (e) {}
         renderHomeNotice();
+        if (window.saveProgressToCloud) window.saveProgressToCloud();
         document.getElementById('admNoticeStatus').textContent = '✅ होम नोटिस अपडेट हो गया!';
       });
 
@@ -3932,7 +4941,8 @@
               [CUSTOM_DATA_KEY]: localStorage.getItem(CUSTOM_DATA_KEY),
               [NOTICE_KEY]: localStorage.getItem(NOTICE_KEY),
               [REPORTS_KEY]: localStorage.getItem(REPORTS_KEY),
-              [PIN_KEY]: localStorage.getItem(PIN_KEY)
+              [PIN_KEY]: localStorage.getItem(PIN_KEY),
+              railpath_custom_syllabus_map_v1: localStorage.getItem('railpath_custom_syllabus_map_v1')
             },
             pdfs: pdfSerialized,
             htmlSections: htmlSecs
@@ -3981,6 +4991,8 @@
           renderHomeNotice();
           renderAdminReports();
           await loadAndRenderPdfs();
+          if (window.saveProgressToCloud) window.saveProgressToCloud();
+          if (window.syncAllMediaWithCloud) window.syncAllMediaWithCloud();
           status.textContent = '✅ बैकअप सफलतापूर्वक रीस्टोर हो गया! (प्रोग्रेस के लिए पेज रिफ्रेश करें)';
         } catch (err) {
           status.textContent = 'रीस्टोर करने में त्रुटि: अमान्य बैकअप फ़ाइल।';
@@ -4000,8 +5012,220 @@
           document.getElementById('adminTabHtml').classList.toggle('hidden', tab !== 'html');
           document.getElementById('adminTabNotice').classList.toggle('hidden', tab !== 'notice');
           document.getElementById('adminTabReports').classList.toggle('hidden', tab !== 'reports');
+          document.getElementById('adminTabMapping').classList.toggle('hidden', tab !== 'mapping');
+          document.getElementById('adminTabPrint').classList.toggle('hidden', tab !== 'print');
           document.getElementById('adminTabBackup').classList.toggle('hidden', tab !== 'backup');
+          if (tab === 'mapping') initMappingTab();
+          if (tab === 'print') initPrintTab();
         });
+      });
+
+      /* Tab 4: Custom Syllabus Mapping Logic */
+      const SYLLABUS_MAP_KEY = 'railpath_custom_syllabus_map_v1';
+      function loadCustomSyllabusMap() {
+        try { return JSON.parse(localStorage.getItem(SYLLABUS_MAP_KEY) || '{}') || {}; } catch (e) { return {}; }
+      }
+      function saveCustomSyllabusMap(m) {
+        try { localStorage.setItem(SYLLABUS_MAP_KEY, JSON.stringify(m)); } catch (e) {}
+        if (window.saveProgressToCloud) window.saveProgressToCloud();
+      }
+      function populateTestSelect(selectEl, catFilter, query) {
+        if (!selectEl || typeof TESTS_DATA === 'undefined') return;
+        const q = (query || '').trim().toLowerCase();
+        const map = loadCustomSyllabusMap();
+        const filtered = TESTS_DATA.filter(t => {
+          if (catFilter && catFilter !== 'all' && t.category !== catFilter) return false;
+          if (q && !(t.titleHi || '').toLowerCase().includes(q) && !(t.titleEn || '').toLowerCase().includes(q) && !(t.subject || '').toLowerCase().includes(q)) return false;
+          return true;
+        });
+        selectEl.innerHTML = filtered.length
+          ? filtered.map(t => `<option value="${escHtml(t.id)}">${map[t.id] ? '🔗 ' : ''}[${escHtml((t.category || '').toUpperCase())}] ${escHtml(t.titleHi || t.titleEn)} (${t.questions.length} Q)</option>`).join('')
+          : '<option value="">कोई टेस्ट नहीं मिला</option>';
+      }
+      function renderMappingList() {
+        const list = document.getElementById('admMapList');
+        if (!list) return;
+        const map = loadCustomSyllabusMap();
+        const keys = Object.keys(map);
+        if (!keys.length) {
+          list.innerHTML = '<div class="py-5 text-center text-slate-400">अभी कोई कस्टम सिलेबस लिंक नहीं जोड़ा गया है।</div>';
+          return;
+        }
+        const cols = (window.getSyllabusCatalog ? window.getSyllabusCatalog().cols : ['Chapter Done','Notes','PYQs','1st Rev','2nd Rev','Test']);
+        list.innerHTML = keys.map(tid => {
+          const item = map[tid];
+          const t = (typeof TESTS_DATA !== 'undefined') ? TESTS_DATA.find(x => x.id === tid) : null;
+          const tName = t ? (t.titleHi || t.titleEn) : tid;
+          const colLabel = cols[item.colIndex] || 'Test';
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2" data-map-tid="${escHtml(tid)}">
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate">${escHtml(tName)}</div>
+                <div class="text-slate-500 truncate">→ ${escHtml(item.syllabusKey.replace('|', ' • '))} <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${escHtml(colLabel)}</span></div>
+              </div>
+              <button type="button" class="adm-map-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer shrink-0">🗑️</button>
+            </div>
+          `;
+        }).join('');
+      }
+      function initMappingTab() {
+        populateTestSelect(
+          document.getElementById('admMapTestSelect'),
+          document.getElementById('admMapCatFilter')?.value || 'all',
+          document.getElementById('admMapTestSearch')?.value || ''
+        );
+        const chSel = document.getElementById('admMapChapterSelect');
+        const colSel = document.getElementById('admMapColSelect');
+        if (window.getSyllabusCatalog && chSel && colSel) {
+          const cat = window.getSyllabusCatalog();
+          chSel.innerHTML = cat.subjects.map(s =>
+            `<optgroup label="${escHtml(s.name)}">${s.items.map(it => `<option value="${escHtml(it.k)}">${escHtml(it.n)}${it.hi ? ' (' + escHtml(it.hi) + ')' : ''}</option>`).join('')}</optgroup>`
+          ).join('');
+          colSel.innerHTML = cat.cols.map((c, idx) => `<option value="${idx}" ${idx === 5 ? 'selected' : ''}>${escHtml(c)}</option>`).join('');
+        }
+        renderMappingList();
+      }
+      document.getElementById('admMapCatFilter')?.addEventListener('change', initMappingTab);
+      document.getElementById('admMapTestSearch')?.addEventListener('input', () => {
+        populateTestSelect(
+          document.getElementById('admMapTestSelect'),
+          document.getElementById('admMapCatFilter')?.value || 'all',
+          document.getElementById('admMapTestSearch')?.value || ''
+        );
+      });
+      document.getElementById('admMapSaveBtn')?.addEventListener('click', () => {
+        const tid = document.getElementById('admMapTestSelect')?.value;
+        const syllabusKey = document.getElementById('admMapChapterSelect')?.value;
+        const colIndex = parseInt(document.getElementById('admMapColSelect')?.value || '5', 10);
+        const stEl = document.getElementById('admMapStatus');
+        if (!tid || !syllabusKey) {
+          if (stEl) stEl.textContent = 'कृपया टेस्ट और अध्याय दोनों चुनें।';
+          return;
+        }
+        const map = loadCustomSyllabusMap();
+        map[tid] = { syllabusKey, colIndex };
+        saveCustomSyllabusMap(map);
+        if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus();
+        initMappingTab();
+        if (stEl) stEl.textContent = '✅ सिलेबस लिंक सेव व सिंक हो गया!';
+      });
+      document.getElementById('admMapSyncNowBtn')?.addEventListener('click', () => {
+        if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus();
+        const stEl = document.getElementById('admMapStatus');
+        if (stEl) stEl.textContent = '✅ सभी पूरे किए गए टेस्ट Syllabus Tracker से सिंक हो गए!';
+      });
+      document.getElementById('admMapList')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.adm-map-del');
+        if (!btn) return;
+        const tid = btn.closest('[data-map-tid]')?.getAttribute('data-map-tid');
+        if (!tid) return;
+        const map = loadCustomSyllabusMap();
+        delete map[tid];
+        saveCustomSyllabusMap(map);
+        initMappingTab();
+      });
+
+      /* Tab 5: Printable Test Paper Export Logic */
+      function initPrintTab() {
+        populateTestSelect(
+          document.getElementById('admPrintTestSelect'),
+          document.getElementById('admPrintCatFilter')?.value || 'all',
+          document.getElementById('admPrintTestSearch')?.value || ''
+        );
+      }
+      document.getElementById('admPrintCatFilter')?.addEventListener('change', initPrintTab);
+      document.getElementById('admPrintTestSearch')?.addEventListener('input', initPrintTab);
+
+      function buildPrintablePaperHtml() {
+        const tid = document.getElementById('admPrintTestSelect')?.value;
+        if (!tid || typeof TESTS_DATA === 'undefined') return null;
+        const test = TESTS_DATA.find(x => x.id === tid);
+        if (!test) return null;
+        const mode = document.getElementById('admPrintModeSelect')?.value || 'practice';
+        const cols = document.getElementById('admPrintLayoutSelect')?.value || '1';
+        const limitVal = parseInt(document.getElementById('admPrintLimitInput')?.value || '0', 10);
+        const headerTitle = (document.getElementById('admPrintHeaderInput')?.value || 'RailPath — Railway Exam Practice Paper').trim();
+        const qs = (limitVal > 0 && limitVal < test.questions.length) ? test.questions.slice(0, limitVal) : test.questions;
+        const letters = ['A', 'B', 'C', 'D', 'E'];
+
+        const qBlocks = qs.map((q, idx) => {
+          const qImgs = (q.qi && q.qi.length) ? `<div class="imgs">${q.qi.map(u => `<img src="${u}" alt="Q image" />`).join('')}</div>` : '';
+          const opts = (q.o || []).map((o, oi) => {
+            const isAns = (mode === 'solved' && oi === q.a);
+            return `<div class="opt ${isAns ? 'ans-hi' : ''}"><b>(${letters[oi] || oi + 1})</b> <span>${o}</span></div>`;
+          }).join('');
+          const solBlock = (mode === 'solved' && (q.s || (q.si && q.si.length)))
+            ? `<div class="sol"><b>उत्तर: (${letters[q.a] || ''})</b> ${q.s || ''}${(q.si && q.si.length) ? `<div class="imgs">${q.si.map(u => `<img src="${u}" alt="Sol image" />`).join('')}</div>` : ''}</div>`
+            : '';
+          return `<div class="q-item"><div class="q-txt"><b>Q${idx + 1}.</b> ${q.q}</div>${qImgs}<div class="opts">${opts}</div>${solBlock}</div>`;
+        }).join('');
+
+        const ansKeyBlock = (mode === 'answer_key')
+          ? `<div class="ans-key"><h3>उत्तर कुंजी (Answer Key)</h3><div class="key-grid">${qs.map((q, idx) => `<span><b>${idx + 1}.</b> ${letters[q.a] || '-'}</span>`).join('')}</div></div>`
+          : '';
+
+        const htmlDoc = `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${escHtml(test.titleHi || test.titleEn)} — Printable Paper</title><style>
+          @page { size: A4; margin: 12mm; }
+          * { box-sizing: border-box; }
+          body { font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 16px; font-size: 12.5px; line-height: 1.45; }
+          .paper-head { border-bottom: 2px solid #1e293b; padding-bottom: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+          .paper-head h1 { margin: 0; font-size: 16px; }
+          .paper-head p { margin: 2px 0 0; font-size: 12px; color: #475569; }
+          .meta { text-align: right; font-size: 11px; color: #334155; white-space: nowrap; }
+          .questions { column-count: ${cols === '2' ? '2' : '1'}; column-gap: 18px; }
+          .q-item { break-inside: avoid; margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px dashed #cbd5e1; }
+          .q-txt { font-weight: 600; margin-bottom: 4px; }
+          .opts { display: grid; grid-template-columns: ${cols === '2' ? '1fr' : '1fr 1fr'}; gap: 3px 12px; padding-left: 12px; }
+          .opt { font-size: 12px; }
+          .ans-hi { font-weight: 700; color: #065f46; }
+          .sol { margin-top: 5px; padding: 5px 8px; background: #f8fafc; border-left: 3px solid #4f46e5; font-size: 11.5px; }
+          .imgs img { max-width: 240px; max-height: 140px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 4px; }
+          .ans-key { margin-top: 16px; padding-top: 10px; border-top: 2px solid #1e293b; break-inside: avoid; }
+          .ans-key h3 { margin: 0 0 8px; font-size: 14px; }
+          .key-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; font-size: 12px; }
+          .no-print { margin-bottom: 12px; padding: 8px 12px; background: #eef2ff; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+          .no-print button { background: #4f46e5; color: #fff; border: 0; padding: 6px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+          @media print { .no-print { display: none; } body { padding: 0; } }
+        </style></head><body>
+          <div class="no-print"><span>प्रिंट करने या PDF में सेव करने के लिए बटन दबाएँ</span><button onclick="window.print()">🖨️ Print / Save PDF</button></div>
+          <div class="paper-head">
+            <div><h1>${escHtml(headerTitle)}</h1><p>${escHtml(test.titleHi || test.titleEn)} (${escHtml(test.subject || '')})</p></div>
+            <div class="meta">कुल प्रश्न: <b>${qs.length}</b><br/>दिनांक: ${new Date().toLocaleDateString('hi-IN')}</div>
+          </div>
+          <div class="questions">${qBlocks}</div>
+          ${ansKeyBlock}
+        </body></html>`;
+        return { test, htmlDoc };
+      }
+
+      document.getElementById('admPrintOpenBtn')?.addEventListener('click', () => {
+        const res = buildPrintablePaperHtml();
+        const stEl = document.getElementById('admPrintStatus');
+        if (!res) { if (stEl) stEl.textContent = 'कृपया पहले कोई टेस्ट चुनें।'; return; }
+        const win = window.open('', '_blank');
+        if (!win) {
+          if (stEl) stEl.textContent = '⚠️ पॉपअप ब्लॉक है — कृपया दाईं ओर वाले "प्रिंटेबल HTML डाउनलोड करें" बटन का उपयोग करें।';
+          return;
+        }
+        win.document.open();
+        win.document.write(res.htmlDoc);
+        win.document.close();
+        setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 350);
+        if (stEl) stEl.textContent = '✅ प्रिंट प्रीव्यू खुल गया है!';
+      });
+
+      document.getElementById('admPrintDownloadBtn')?.addEventListener('click', () => {
+        const res = buildPrintablePaperHtml();
+        const stEl = document.getElementById('admPrintStatus');
+        if (!res) { if (stEl) stEl.textContent = 'कृपया पहले कोई टेस्ट चुनें।'; return; }
+        const blob = new Blob([res.htmlDoc], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(res.test.id || 'railpath-paper').replace(/[^a-z0-9_-]/gi, '_')}-printable.html`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        if (stEl) stEl.textContent = '✅ प्रिंटेबल HTML पेपर डाउनलोड हो गया!';
       });
 
       /* Navigation Functions */
@@ -4063,6 +5287,24 @@
         updateAdminUI();
         window.closeAdminPanel();
       });
+      window.railpathMediaBridge = {
+        getAllPdfs,
+        savePdfRecordRaw,
+        deletePdfRecordRaw,
+        getAllHtmlSections,
+        saveHtmlSectionRaw,
+        deleteHtmlSectionRaw,
+        refreshMetaUI: function() {
+          renderHomeNotice();
+          renderAdminReports();
+          renderMappingList();
+        },
+        refreshMediaUI: async function() {
+          await loadAndRenderHtmlSections();
+          await loadAndRenderPdfs();
+        }
+      };
+
       loadAndRenderHtmlSections();
       document.getElementById('sidebarAdminBtn')?.addEventListener('click', () => {
         document.getElementById('closeSidebarBtn')?.click();
