@@ -115,7 +115,7 @@
 .h-auto{height:auto;}
 .h-full{height:100%;}
 .h-screen{height:100vw;}
-.hidden{display:none;}
+.hidden{display:none !important;}
 .inline{display:inline;}
 .inline-block{display:inline-block;}
 .inline-flex{display:inline-flex;}
@@ -346,6 +346,7 @@
     .space-y-1>*+*{margin-top:0.25rem;}
     .text-indigo-900{color:#312e81;}
     .flex-nowrap{flex-wrap:nowrap;}
+    .pointer-events-none{pointer-events:none;}
     .bg-gradient-to-br{background-image:linear-gradient(to bottom right,#4f46e5,#7c3aed,#7e22ce);}
     .items-stretch{align-items:stretch;}
     .leading-none{line-height:1;}
@@ -759,13 +760,13 @@
               <span id="statTotalTests" class="hidden">201 / 4017</span>
             </div>
           </button>
-          <div class="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 px-2 py-2 sm:px-4 sm:py-3 shadow-xs flex items-center gap-1.5 sm:gap-3 min-w-0">
+          <button type="button" id="openCompletedTestsBtn" class="bg-white rounded-xl sm:rounded-2xl border border-emerald-200 hover:border-emerald-400 hover:shadow-md px-2 py-2 sm:px-4 sm:py-3 shadow-xs flex items-center gap-1.5 sm:gap-3 text-left transition cursor-pointer w-full min-w-0">
             <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm sm:text-lg shrink-0">✅</div>
             <div class="min-w-0">
-              <div class="text-[9px] sm:text-[11px] font-medium text-slate-500 truncate">पूर्ण टेस्ट</div>
+              <div class="text-[9px] sm:text-[11px] font-bold text-emerald-700 truncate">पूर्ण टेस्ट • देखें →</div>
               <div class="text-xs sm:text-lg font-bold text-slate-900 truncate" id="statCompleted">0 / 201</div>
             </div>
-          </div>
+          </button>
           <div class="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 px-2 py-2 sm:px-4 sm:py-3 shadow-xs flex items-center gap-1.5 sm:gap-3 min-w-0">
             <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm sm:text-lg shrink-0">🎯</div>
             <div class="min-w-0">
@@ -1008,6 +1009,26 @@
         <button id="cancelSubmitBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">वापस जाएं</button>
         <button id="confirmSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">हाँ, सबमिट करें</button>
       </div>
+    </div>
+  </div>
+
+    <!-- Completed Tests Modal -->
+  <div id="completedTestsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">✅ पूर्ण किए गए टेस्ट</h3>
+          <p class="text-xs text-slate-500 mt-0.5" id="completedModalSummary">0 टेस्ट पूर्ण</p>
+        </div>
+        <button id="closeCompletedTestsBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div class="px-5 py-2.5 border-b border-slate-100 flex items-center gap-2 overflow-x-auto bg-slate-50/70" id="completedCatFilters">
+        <button type="button" data-comp-cat="all" class="comp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white cursor-pointer whitespace-nowrap">सभी</button>
+        <button type="button" data-comp-cat="sm" class="comp-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer whitespace-nowrap">🧪 Science Magnet</button>
+        <button type="button" data-comp-cat="pyq" class="comp-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer whitespace-nowrap">📚 PYQ</button>
+        <button type="button" data-comp-cat="notes" class="comp-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer whitespace-nowrap">📖 Class Notes</button>
+      </div>
+      <div id="completedTestsList" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1"></div>
     </div>
   </div>
 
@@ -1877,7 +1898,7 @@
     }
 
     // Event Listeners
-    document.addEventListener('DOMContentLoaded', () => {
+    function _rpInitMainApp() {
       loadProgress();
       renderHome();
 
@@ -1981,22 +2002,115 @@
         saveProgress();
         renderHome();
       });
-    });
+
+      // Completed Tests Modal logic
+      let completedCatFilter = 'all';
+      function renderCompletedTestsModal() {
+        const listEl = document.getElementById('completedTestsList');
+        const sumEl = document.getElementById('completedModalSummary');
+        if (!listEl) return;
+        const catNames = { sm: '🧪 Science Magnet', pyq: '📚 PYQ', notes: '📖 Class Notes' };
+        const entries = TESTS_DATA
+          .filter(t => Boolean(state.progress[t.id]))
+          .map(t => ({ test: t, prog: state.progress[t.id] }))
+          .sort((a, b) => (b.prog.completedAt || 0) - (a.prog.completedAt || 0));
+
+        if (sumEl) sumEl.textContent = `कुल ${entries.length} / ${TESTS_DATA.length} टेस्ट पूर्ण किए गए`;
+
+        const filtered = completedCatFilter === 'all'
+          ? entries
+          : entries.filter(x => x.test.category === completedCatFilter);
+
+        document.querySelectorAll('.comp-cat-btn').forEach(btn => {
+          const active = btn.dataset.compCat === completedCatFilter;
+          btn.className = active
+            ? 'comp-cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white cursor-pointer whitespace-nowrap'
+            : 'comp-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer whitespace-nowrap';
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="text-center py-8 text-sm text-slate-500">इस श्रेणी में अभी तक कोई टेस्ट पूरा नहीं किया गया है।</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(({ test: t, prog: p }) => {
+          const dt = p.completedAt ? new Date(p.completedAt).toLocaleString('hi-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          const catLabel = catNames[t.category] || 'टेस्ट';
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200">${catLabel}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${t.subjectHi}</span>
+                  ${dt ? `<span class="text-[10px] text-slate-500">🕒 ${dt}</span>` : ''}
+                </div>
+                <div class="text-sm font-bold text-slate-900 leading-snug">${t.titleHi}</div>
+                <div class="text-xs text-slate-600 mt-1 flex items-center gap-3 flex-wrap">
+                  <span>स्कोर: <strong class="text-slate-900">${p.score}</strong></span>
+                  <span>सटीकता: <strong class="text-emerald-700">${p.accuracy || 0}%</strong></span>
+                  <span>सही: <strong class="text-emerald-700">${p.correct || 0}</strong> • गलत: <strong class="text-rose-700">${p.wrong || 0}</strong></span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-comp-result="${t.id}" class="comp-res-btn px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">📊 परिणाम</button>
+                <button type="button" data-comp-retake="${t.id}" class="comp-ret-btn px-3 py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-bold cursor-pointer">🔄 फिर से</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.comp-res-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = TESTS_DATA.find(x => x.id === btn.dataset.compResult);
+            document.getElementById('completedTestsModal')?.classList.add('hidden');
+            if (t) viewSavedResult(t);
+          });
+        });
+        listEl.querySelectorAll('.comp-ret-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const t = TESTS_DATA.find(x => x.id === btn.dataset.compRetake);
+            document.getElementById('completedTestsModal')?.classList.add('hidden');
+            if (t) startTest(t, false);
+          });
+        });
+      }
+
+      document.getElementById('openCompletedTestsBtn')?.addEventListener('click', () => {
+        renderCompletedTestsModal();
+        document.getElementById('completedTestsModal')?.classList.remove('hidden');
+      });
+      document.getElementById('closeCompletedTestsBtn')?.addEventListener('click', () => {
+        document.getElementById('completedTestsModal')?.classList.add('hidden');
+      });
+      document.getElementById('completedTestsModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'completedTestsModal') e.target.classList.add('hidden');
+      });
+      document.querySelectorAll('.comp-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          completedCatFilter = btn.dataset.compCat || 'all';
+          renderCompletedTestsModal();
+        });
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', _rpInitMainApp);
+    } else {
+      _rpInitMainApp();
+    }
   </script>
 
   <script>
     (async function initCloudSyncModule() {
+      let currentUser = null;
       function updateOfflineBadge() {
         const isOffline = (navigator.onLine === false);
         const offBadge = document.getElementById("rp-offline-badge");
         const loginBtn = document.getElementById("btn-google-login");
         if (offBadge) offBadge.classList.toggle("hidden", !isOffline);
         if (loginBtn) {
-          if (isOffline || (typeof currentUser !== "undefined" && currentUser)) {
-            loginBtn.classList.add("hidden");
-          } else {
-            loginBtn.classList.remove("hidden");
-          }
+          const hideLogin = isOffline || Boolean(currentUser);
+          loginBtn.classList.toggle("hidden", hideLogin);
+          loginBtn.classList.toggle("flex", !hideLogin);
         }
       }
       updateOfflineBadge();
@@ -2051,7 +2165,6 @@
         }
       }
 
-    let currentUser = null;
 
     const btnLogin = document.getElementById("btn-google-login");
     const btnLogout = document.getElementById("btn-google-logout");
@@ -2534,8 +2647,8 @@
             if (!cld) {
               merged[k] = loc;
             } else {
-              const locTs = (loc && (loc.timestamp || loc.updatedAt)) || 0;
-              const cldTs = (cld && (cld.timestamp || cld.updatedAt)) || 0;
+              const locTs = (loc && (loc.completedAt || loc.timestamp || loc.updatedAt)) || 0;
+              const cldTs = (cld && (cld.completedAt || cld.timestamp || cld.updatedAt)) || 0;
               merged[k] = (hasOfflineDirty || locTs >= cldTs) ? loc : cld;
             }
           });
@@ -4194,6 +4307,13 @@
       })();
 
       // Offline mode ready: inline CSS fallback + localStorage/IndexedDB persistence works on both https:// and file://
+      // Register Service Worker on https:// or localhost for full offline refresh support
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
 
       // Install App floating/header button
       let deferredPrompt = null;
