@@ -1622,6 +1622,7 @@
 
           syncBadge.textContent = "☁️ सिंक्ड";
           renderHome();
+          if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus(state.progress);
         } catch (err) {
           console.error("Cloud load error:", err);
           syncBadge.textContent = "⚠️ लोड त्रुटि";
@@ -2220,6 +2221,7 @@
 
       window.openSyllabusTracker = function() {
         prevScroll = window.scrollY || 0;
+        if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus();
         render();
         $("homeView")?.classList.add("hidden");
         $("testView")?.classList.add("hidden");
@@ -2282,7 +2284,9 @@
           "magneticeffectsofcurrent": "magneticeffectofelectriccurrent",
           "reproductioninorganisms": "reproductioninorganism",
           "उत्तक": "उतक",
-          "ऊतक": "उतक"
+          "ऊतक": "उतक",
+          "परमाणुकीसंरचनाstructureofatom": "atomicstructure",
+          "परमाणुकीसंरचना": "atomicstructure"
         };
         var enAlias = aliases[enNorm] || enNorm;
 
@@ -2290,7 +2294,7 @@
           var ch = subjArr[1][i];
           var cEn = normChName(ch[0]);
           var cHi = normChName(ch[1]);
-          if (cEn === enNorm || cEn === enAlias || cHi === hiNorm || (hiNorm && cHi && (hiNorm.indexOf(cHi) !== -1 || cHi.indexOf(hiNorm) !== -1))) {
+          if (cEn === enNorm || cEn === enAlias || cHi === hiNorm || (hiNorm && cHi && (hiNorm.indexOf(cHi) !== -1 || cHi.indexOf(hiNorm) !== -1)) || (hiNorm && hiNorm.indexOf(cEn) !== -1)) {
             return sName + "|" + ch[0];
           }
         }
@@ -2302,11 +2306,18 @@
         var prog = progressObj;
         if (!prog) {
           try {
-            var keys = Object.keys(localStorage);
-            for (var i = 0; i < keys.length; i++) {
-              if (keys[i].indexOf("railpath") !== -1 && keys[i].indexOf("progress") !== -1) {
-                var parsed = JSON.parse(localStorage.getItem(keys[i]));
-                if (parsed && typeof parsed === "object") { prog = parsed.progress || parsed; break; }
+            var rawMain = localStorage.getItem("rrb_sci_mock_20_35_v1");
+            if (rawMain) {
+              var parsedMain = JSON.parse(rawMain);
+              if (parsedMain && typeof parsedMain === "object") prog = parsedMain.progress || parsedMain;
+            }
+            if (!prog) {
+              var keys = Object.keys(localStorage);
+              for (var i = 0; i < keys.length; i++) {
+                if ((keys[i].indexOf("railpath") !== -1 || keys[i].indexOf("rrb_sci") !== -1) && (keys[i].indexOf("progress") !== -1 || keys[i].indexOf("mock") !== -1)) {
+                  var parsed = JSON.parse(localStorage.getItem(keys[i]));
+                  if (parsed && typeof parsed === "object") { prog = parsed.progress || parsed; break; }
+                }
               }
             }
           } catch (e) {}
