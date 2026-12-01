@@ -378,26 +378,9 @@
           </div>
         </div>
 
-        </div>
+        <div id="homeRow3Grid" class="hidden pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
 
-        <div id="homeRow3Grid" class="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button type="button" id="homeOneLinerBtn" class="w-full p-4 rounded-2xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 transition cursor-pointer flex items-center justify-between gap-3 text-left shadow-xs">
-              <div>
-                <div class="text-xs font-bold text-amber-700 uppercase tracking-wide">त्वरित रिवीजन • एक लाइन में</div>
-                <div class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">📝 Chapter-wise One-Liner</div>
-                <div class="text-xs text-slate-600 mt-0.5">अध्याय चुनें और सभी प्रश्न-उत्तर 3 लाइन में पढ़ें व कॉपी करें</div>
-              </div>
-              <span class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold shrink-0">खोलें →</span>
-            </button>
-            <button type="button" id="homePdfBtn" class="w-full p-4 rounded-2xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100/80 transition cursor-pointer flex items-center justify-between gap-3 text-left shadow-xs">
-              <div>
-                <div class="text-xs font-bold text-rose-700 uppercase tracking-wide">नोट्स एवं स्टडी मटेरियल</div>
-                <div class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">📄 PDF</div>
-                <div class="text-xs text-slate-600 mt-0.5">PDF नोट्स पढ़ें व डाउनलोड करें • Admin लॉक सुरक्षित</div>
-              </div>
-              <span class="px-3 py-1.5 rounded-xl bg-rose-500 text-white text-xs font-bold shrink-0">खोलें →</span>
-            </button>
-          </div>
+        </div>
 
         <!-- Paused Test Resume Banner -->
         <div id="pausedBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -3234,7 +3217,6 @@
         });
       });
 
-      document.getElementById('homeOneLinerBtn')?.addEventListener('click', window.openChapterOneLiner);
       document.getElementById('sidebarOneLinerBtn')?.addEventListener('click', () => {
         document.getElementById('closeSidebarBtn')?.click();
         window.openChapterOneLiner();
@@ -3670,13 +3652,18 @@
         if (!grid) return;
         grid.querySelectorAll('[data-dynamic-html-sec]').forEach(el => el.remove());
 
-        const totalCards = 2 + htmlSectionsCache.length;
-        if (totalCards >= 4) {
+        const totalCards = htmlSectionsCache.length;
+        if (totalCards === 0) {
+          grid.className = 'hidden';
+          return;
+        } else if (totalCards >= 4) {
           grid.className = 'pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3';
         } else if (totalCards === 3) {
           grid.className = 'pt-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
-        } else {
+        } else if (totalCards === 2) {
           grid.className = 'pt-1 grid grid-cols-1 sm:grid-cols-2 gap-3';
+        } else {
+          grid.className = 'pt-1 grid grid-cols-1 gap-3';
         }
 
         htmlSectionsCache.forEach(sec => {
@@ -4064,7 +4051,6 @@
       };
 
       document.getElementById('backFromPdfBtn')?.addEventListener('click', window.closePdfLibrary);
-      document.getElementById('homePdfBtn')?.addEventListener('click', window.openPdfLibrary);
       document.getElementById('sidebarPdfBtn')?.addEventListener('click', () => {
         document.getElementById('closeSidebarBtn')?.click();
         window.openPdfLibrary();
