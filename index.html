@@ -337,11 +337,104 @@
 .lg\:inline-flex{display:inline-flex;}
 .lg\:sticky{position:sticky;}
 }
+
+    .-translate-x-full{transform:translateX(-100%);}
+    .-translate-y-1\/2{transform:translateY(-50%);}
+    .list-disc{list-style-type:disc;}
+    .pl-4{padding-left:1rem;}
+    .space-y-0\.5>*+*{margin-top:0.125rem;}
+    .space-y-1>*+*{margin-top:0.25rem;}
+    .text-indigo-900{color:#312e81;}
+    .flex-nowrap{flex-wrap:nowrap;}
+    .bg-gradient-to-br{background-image:linear-gradient(to bottom right,#4f46e5,#7c3aed,#7e22ce);}
+    .items-stretch{align-items:stretch;}
+    .leading-none{line-height:1;}
+    .leading-snug{line-height:1.375;}
+    .font-extrabold{font-weight:800;}
+    .font-normal{font-weight:400;}
+    @media (min-width:640px){
+      .sm\:inline{display:inline;}
+      .sm\:inline-flex{display:inline-flex;}
+      .sm\:flex-row{flex-direction:row;}
+      .sm\:flex-nowrap{flex-wrap:nowrap;}
+      .sm\:items-center{align-items:center;}
+      .sm\:justify-end{justify-content:flex-end;}
+      .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+      .sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+      .sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+      .sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr));}
+      .sm\:col-span-1{grid-column:span 1 / span 1;}
+      .sm\:col-span-2{grid-column:span 2 / span 2;}
+      .sm\:gap-1\.5{gap:0.375rem;}
+      .sm\:gap-2{gap:0.5rem;}
+      .sm\:gap-2\.5{gap:0.625rem;}
+      .sm\:gap-3{gap:0.75rem;}
+      .sm\:gap-4{gap:1rem;}
+      .sm\:p-3{padding:0.75rem;}
+      .sm\:p-4{padding:1rem;}
+      .sm\:p-5{padding:1.25rem;}
+      .sm\:px-2{padding-left:0.5rem;padding-right:0.5rem;}
+      .sm\:px-3{padding-left:0.75rem;padding-right:0.75rem;}
+      .sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem;}
+      .sm\:px-4{padding-left:1rem;padding-right:1rem;}
+      .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem;}
+      .sm\:px-7{padding-left:1.75rem;padding-right:1.75rem;}
+      .sm\:py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem;}
+      .sm\:py-2{padding-top:0.5rem;padding-bottom:0.5rem;}
+      .sm\:py-3{padding-top:0.75rem;padding-bottom:0.75rem;}
+      .sm\:py-8{padding-top:2rem;padding-bottom:2rem;}
+      .sm\:pt-3{padding-top:0.75rem;}
+      .sm\:mt-3{margin-top:0.75rem;}
+      .sm\:space-y-4>*+*{margin-top:1rem;}
+      .sm\:w-9{width:2.25rem;}
+      .sm\:w-10{width:2.5rem;}
+      .sm\:w-auto{width:auto;}
+      .sm\:h-9{height:2.25rem;}
+      .sm\:h-10{height:2.5rem;}
+      .sm\:rounded-xl{border-radius:0.75rem;}
+      .sm\:rounded-2xl{border-radius:1rem;}
+      .sm\:text-\[11px\]{font-size:11px;}
+      .sm\:text-xs{font-size:0.75rem;line-height:1rem;}
+      .sm\:text-sm{font-size:0.875rem;line-height:1.25rem;}
+      .sm\:text-base{font-size:1rem;line-height:1.5rem;}
+      .sm\:text-lg{font-size:1.125rem;line-height:1.75rem;}
+      .sm\:text-2xl{font-size:1.5rem;line-height:2rem;}
+      .sm\:tracking-wide{letter-spacing:0.025em;}
+    }
+    @media (min-width:768px){
+      .md\:inline{display:inline;}
+      .md\:w-auto{width:auto;}
+      .md\:h-auto{height:auto;}
+      .md\:px-3{padding-left:0.75rem;padding-right:0.75rem;}
+      .md\:py-2{padding-top:0.5rem;padding-bottom:0.5rem;}
+      .md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr));}
+      .md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+    }
+    @media (min-width:1024px){
+      .lg\:hidden{display:none !important;}
+      .lg\:flex{display:flex;}
+      .lg\:inline-flex{display:inline-flex;}
+      .lg\:sticky{position:sticky;}
+      .lg\:translate-x-0{transform:translateX(0);}
+      .lg\:flex-col{flex-direction:column;}
+      .lg\:flex-row{flex-direction:row;}
+      .lg\:h-full{height:100%;}
+      .lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr));}
+      .lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr));}
+    }
   </style>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    if (navigator.onLine !== false) {
+      var _tw = document.createElement('script');
+      _tw.src = 'https://cdn.tailwindcss.com/3.4.17';
+      _tw.async = true;
+      _tw.onerror = function() {};
+      document.head.appendChild(_tw);
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <style>
     body {
       font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
@@ -569,7 +662,7 @@
       <!-- Sticky Top Navigation Bar (QuickTricks + TestRanKING Style) -->
       <header class="topbar-nav sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200/90 px-3 sm:px-6 py-2.5">
         <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
-          <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink">
+          <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
             <button id="openSidebarBtn" type="button" class="lg:hidden px-2 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shrink-0" title="मेनू खोलें">☰</button>
             <span id="topbarPageTitle" class="text-sm sm:text-lg font-bold text-slate-900 truncate">Home</span>
           </div>
@@ -582,13 +675,10 @@
             <button id="searchToggleBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer flex items-center justify-center shrink-0" title="अध्याय या टेस्ट खोजें" aria-label="अध्याय या टेस्ट खोजें">
               <span>🔍</span>
             </button>
-            <button id="analyticsToggleBtn" type="button" class="w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0" title="विषय-वार प्रदर्शन एवं विश्लेषण">
-              <span>📊</span><span class="hidden md:inline">विषय-वार प्रदर्शन एवं विश्लेषण</span>
-            </button>
             <button id="themeToggleBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer flex items-center justify-center shrink-0" title="डार्क / लाइट मोड बदलें">
               <span id="themeIcon">🌙</span><span id="themeLabel" class="sr-only">डार्क मोड</span>
             </button>
-            <span id="rp-offline-badge" class="hidden px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold whitespace-nowrap">📴 ऑफ़लाइन</span>
+            <span id="rp-offline-badge" class="hidden px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] sm:text-xs font-bold whitespace-nowrap shadow-sm shrink-0">📴 ऑफ़लाइन</span>
             <button id="btn-google-login" type="button" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
               <span>🔐</span><span>Google लॉग-इन</span>
             </button>
@@ -1040,6 +1130,7 @@
           negativeMarking: state.negativeMarking,
           pausedTest: state.pausedTest
         }));
+        if (!skipCloud) localStorage.setItem('rp_offline_dirty', String(Date.now()));
       } catch (e) {}
       if (!skipCloud && window.saveProgressToCloud) {
         window.saveProgressToCloud();
@@ -1896,17 +1987,27 @@
   <script>
     (async function initCloudSyncModule() {
       function updateOfflineBadge() {
+        const isOffline = (navigator.onLine === false);
         const offBadge = document.getElementById("rp-offline-badge");
-        if (offBadge) offBadge.classList.toggle("hidden", navigator.onLine !== false);
+        const loginBtn = document.getElementById("btn-google-login");
+        if (offBadge) offBadge.classList.toggle("hidden", !isOffline);
+        if (loginBtn) {
+          if (isOffline || (typeof currentUser !== "undefined" && currentUser)) {
+            loginBtn.classList.add("hidden");
+          } else {
+            loginBtn.classList.remove("hidden");
+          }
+        }
       }
       updateOfflineBadge();
-      window.addEventListener("online", () => {
+      window.addEventListener("online", async () => {
         updateOfflineBadge();
         if (!window.__rpFirebaseReady && window.__rpTryInitFirebase) {
-          window.__rpTryInitFirebase();
-        } else if (window.saveProgressToCloud) {
-          window.saveProgressToCloud();
-          if (window.syncAllMediaWithCloud) window.syncAllMediaWithCloud();
+          await window.__rpTryInitFirebase();
+        }
+        if (window.saveProgressToCloud) {
+          await window.saveProgressToCloud();
+          if (window.syncAllMediaWithCloud) await window.syncAllMediaWithCloud();
         }
       });
       window.addEventListener("offline", updateOfflineBadge);
@@ -2368,7 +2469,7 @@
       }
     };
 
-    btnLogin.addEventListener("click", async () => {
+    if (btnLogin) btnLogin.addEventListener("click", async () => {
       authToast.classList.add("hidden");
       if (navigator.onLine === false) {
         showAuthError("आप अभी ऑफ़लाइन हैं। Google लॉग-इन के लिए इंटरनेट चालू करें (आपका ऑफ़लाइन डेटा सुरक्षित है)।");
@@ -2402,7 +2503,7 @@
       onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
-        btnLogin.classList.add("hidden");
+        updateOfflineBadge();
         profileBox.classList.remove("hidden");
         profileBox.classList.add("flex");
         const displayName = user.displayName || user.email || "User";
@@ -2424,7 +2525,20 @@
           const data = snap.exists() ? snap.data() : {};
           const cloudProgress = data.progress || {};
 
-          const merged = Object.assign({}, state.progress, cloudProgress);
+          let hasOfflineDirty = false;
+          try { hasOfflineDirty = !!localStorage.getItem('rp_offline_dirty'); } catch (e) {}
+          const merged = Object.assign({}, cloudProgress);
+          Object.keys(state.progress || {}).forEach((k) => {
+            const loc = state.progress[k];
+            const cld = cloudProgress[k];
+            if (!cld) {
+              merged[k] = loc;
+            } else {
+              const locTs = (loc && (loc.timestamp || loc.updatedAt)) || 0;
+              const cldTs = (cld && (cld.timestamp || cld.updatedAt)) || 0;
+              merged[k] = (hasOfflineDirty || locTs >= cldTs) ? loc : cld;
+            }
+          });
           state.progress = merged;
           if (!state.pausedTest && data.pausedTest) {
             state.pausedTest = data.pausedTest;
@@ -2440,7 +2554,7 @@
             applyAppSettingsFromCloud(data.appSettings);
           }
 
-          if (Object.keys(state.progress).length > Object.keys(cloudProgress).length || stNeedsUpload || appNeedsUpload) {
+          if (hasOfflineDirty || Object.keys(state.progress).length > Object.keys(cloudProgress).length || stNeedsUpload || appNeedsUpload) {
             const uploadPayload = {
               progress: state.progress,
               negativeMarking: state.negativeMarking,
@@ -2454,6 +2568,7 @@
             await setDoc(ref, uploadPayload, { merge: true });
           }
 
+          try { localStorage.removeItem('rp_offline_dirty'); } catch (e) {}
           setSyncStatus("☁️ सिंक्ड");
           renderHome();
           if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus(state.progress);
@@ -2465,7 +2580,7 @@
       } else {
         const stBadge = document.getElementById("st-sync-badge");
         if (stBadge) stBadge.classList.add("hidden");
-        btnLogin.classList.remove("hidden");
+        updateOfflineBadge();
         profileBox.classList.add("hidden");
         profileBox.classList.remove("flex");
       }
@@ -2699,9 +2814,7 @@
         }
       });
 
-      const aBtn = document.getElementById('analyticsToggleBtn');
-      const cABtn = document.getElementById('closeAnalyticsBtn');
-      if (aBtn) aBtn.addEventListener('click', () => {
+      window.toggleAnalyticsPanel = function() {
         state.showAnalytics = !state.showAnalytics;
         renderAnalytics();
         if (state.showAnalytics) {
@@ -2709,7 +2822,8 @@
           if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
           else window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-      });
+      };
+      const cABtn = document.getElementById('closeAnalyticsBtn');
       if (cABtn) cABtn.addEventListener('click', () => { state.showAnalytics = false; renderAnalytics(); });
 
       const sAnsBtn = document.getElementById('showAnsBtn');
@@ -2869,6 +2983,59 @@
       if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
       if (backdrop) backdrop.addEventListener('click', closeSidebar);
 
+      // Left-edge swipe right to open sidebar, swipe left to close (mobile/tablet)
+      (function initSidebarSwipe() {
+        if (!sidebar) return;
+        let swipeMode = null;
+        let startX = 0, startY = 0, lastX = 0, lastY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+          if (window.innerWidth >= 1024 || e.touches.length !== 1) {
+            swipeMode = null;
+            return;
+          }
+          const t = e.touches[0];
+          startX = lastX = t.clientX;
+          startY = lastY = t.clientY;
+          const isClosed = sidebar.classList.contains('-translate-x-full');
+          if (isClosed && startX <= 50) {
+            swipeMode = 'open';
+          } else if (!isClosed) {
+            swipeMode = 'close';
+          } else {
+            swipeMode = null;
+          }
+        }, { passive: true });
+
+        document.addEventListener('touchmove', (e) => {
+          if (!swipeMode || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          lastX = t.clientX;
+          lastY = t.clientY;
+          const dx = lastX - startX;
+          const dy = lastY - startY;
+          if (Math.abs(dy) > Math.abs(dx) && Math.abs(dx) < 25) {
+            swipeMode = null;
+          }
+        }, { passive: true });
+
+        document.addEventListener('touchend', () => {
+          if (!swipeMode) return;
+          const dx = lastX - startX;
+          const dy = lastY - startY;
+          if (swipeMode === 'open' && dx > 45 && Math.abs(dx) > Math.abs(dy)) {
+            openSidebar();
+          } else if (swipeMode === 'close' && dx < -45 && Math.abs(dx) > Math.abs(dy)) {
+            closeSidebar();
+          }
+          swipeMode = null;
+        }, { passive: true });
+
+        document.addEventListener('touchcancel', () => {
+          swipeMode = null;
+        }, { passive: true });
+      })();
+
       // Show tests when clicking any Exam Category card
       document.getElementById('categoryTabs')?.addEventListener('click', (e) => {
         const btn = e.target.closest('.cat-tab');
@@ -2951,8 +3118,7 @@
       const sAnalyt = document.getElementById('sidebarAnalyticsBtn');
       if (sAnalyt) sAnalyt.addEventListener('click', () => {
         closeSidebar();
-        const a = document.getElementById('analyticsToggleBtn');
-        if (a) a.click();
+        if (window.toggleAnalyticsPanel) window.toggleAnalyticsPanel();
       });
       const sReset = document.getElementById('resetProgressBtn');
       if (sReset) sReset.addEventListener('click', () => {
