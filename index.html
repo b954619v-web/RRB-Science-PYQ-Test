@@ -206,31 +206,28 @@
     <!-- Main Right Workspace -->
     <div class="flex-1 min-w-0 flex flex-col">
       <!-- Sticky Top Navigation Bar (QuickTricks + TestRanKING Style) -->
-      <header class="topbar-nav sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200/90 px-4 sm:px-6 py-3">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer" title="मेनू खोलें">☰</button>
-            <span id="topbarPageTitle" class="text-base sm:text-lg font-bold text-slate-900">Home</span>
-          </div>
-
-          <!-- Center Search Bar -->
-          <div class="order-3 sm:order-2 w-full sm:w-72 md:w-80 relative">
-            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
-            <input id="searchInput" type="text" placeholder="अध्याय या टेस्ट खोजें..." class="w-full pl-9 pr-4 py-2 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+      <header class="topbar-nav sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-slate-200/90 px-3 sm:px-6 py-2.5">
+        <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
+          <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink">
+            <button id="openSidebarBtn" type="button" class="lg:hidden px-2 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer shrink-0" title="मेनू खोलें">☰</button>
+            <span id="topbarPageTitle" class="text-sm sm:text-lg font-bold text-slate-900 truncate">Home</span>
           </div>
 
           <!-- Right Controls -->
-          <div class="order-2 sm:order-3 flex items-center gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button id="randomTestBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold transition cursor-pointer">
               <span>🎲</span><span>कस्टम मिक्स</span>
             </button>
-            <button id="analyticsToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
-              <span>📊</span><span class="hidden md:inline">डैशबोर्ड</span>
+            <button id="searchToggleBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer flex items-center justify-center shrink-0" title="अध्याय या टेस्ट खोजें" aria-label="अध्याय या टेस्ट खोजें">
+              <span>🔍</span>
             </button>
-            <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer flex items-center justify-center" title="डार्क / लाइट मोड बदलें">
+            <button id="analyticsToggleBtn" type="button" class="w-8 h-8 md:w-auto md:h-auto md:px-3 md:py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0" title="विषय-वार प्रदर्शन एवं विश्लेषण">
+              <span>📊</span><span class="hidden md:inline">विषय-वार प्रदर्शन एवं विश्लेषण</span>
+            </button>
+            <button id="themeToggleBtn" type="button" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-sm font-semibold transition cursor-pointer flex items-center justify-center shrink-0" title="डार्क / लाइट मोड बदलें">
               <span id="themeIcon">🌙</span><span id="themeLabel" class="sr-only">डार्क मोड</span>
             </button>
-            <button id="btn-google-login" type="button" class="px-3.5 py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+            <button id="btn-google-login" type="button" class="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-bold shadow-sm transition flex items-center gap-1 sm:gap-1.5 cursor-pointer whitespace-nowrap shrink-0">
               <span>🔐</span><span>Google लॉग-इन</span>
             </button>
             <div id="user-profile-box" class="hidden relative items-center">
@@ -250,23 +247,38 @@
             </div>
           </div>
         </div>
+        <!-- Collapsible Search Bar (opens on 🔍 click) -->
+        <div id="searchBarWrapper" class="hidden max-w-6xl mx-auto mt-2.5">
+          <div class="relative flex items-center gap-2">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
+            <input id="searchInput" type="text" placeholder="अध्याय या टेस्ट खोजें..." class="w-full pl-9 pr-10 py-2 rounded-full border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+            <button id="closeSearchBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 text-xs font-bold flex items-center justify-center cursor-pointer" title="खोज बंद करें">✕</button>
+          </div>
+        </div>
       </header>
 
       <!-- Main Content Container -->
-      <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <div class="max-w-6xl w-full mx-auto px-3 sm:px-6 pt-2 pb-4 space-y-3 sm:space-y-4">
         <div id="authToast" class="hidden px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-medium flex items-center justify-between gap-2">
           <span id="authToastMsg"></span>
           <button type="button" id="closeAuthToast" class="text-rose-600 hover:text-rose-900 font-bold px-1.5 cursor-pointer">✕</button>
         </div>
 
-        <div id="homeDashboardOverview" class="space-y-5">
-        <!-- Welcome Greeting -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Welcome back, Balkrishna 👋</h1>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Science Magnet • PYQ 2025–26 • Class Notes — Mocks · PYQ · Practice</p>
+        <!-- Analytics Dashboard Panel (Collapsible) -->
+        <section id="analyticsPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">📊 Balkrishna Kushwaha — विषय-वार प्रदर्शन एवं विश्लेषण</h2>
+              <p class="text-xs text-slate-500 mt-0.5">आपके पूर्ण किए गए टेस्ट के आधार पर विषय-वार सटीकता, मजबूत और कमजोर अध्याय</p>
+            </div>
+            <button id="closeAnalyticsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">✕ बंद करें</button>
           </div>
-        </div>
+          <div id="analyticsBody" class="space-y-4"></div>
+        </section>
+
+        <div id="homeDashboardOverview" class="space-y-3 sm:space-y-4">
+        <!-- Welcome Greeting -->
+        <h1 class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">Welcome back, Balkrishna 👋</h1>
 
         <!-- Hero Banner -->
         <div class="overflow-hidden rounded-2xl shadow-md border border-slate-200/70 bg-white">
@@ -274,27 +286,27 @@
         </div>
 
         <!-- Summary KPI Row -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <button type="button" id="openSyllabusTrackerBtn" class="bg-white rounded-2xl border border-indigo-200 hover:border-indigo-400 hover:shadow-md px-4 py-3 shadow-xs flex items-center gap-3 text-left transition cursor-pointer w-full">
-            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg shrink-0">🚆</div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <button type="button" id="openSyllabusTrackerBtn" class="bg-white rounded-xl sm:rounded-2xl border border-indigo-200 hover:border-indigo-400 hover:shadow-md px-2 py-2 sm:px-4 sm:py-3 shadow-xs flex items-center gap-1.5 sm:gap-3 text-left transition cursor-pointer w-full min-w-0">
+            <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm sm:text-lg shrink-0">🚆</div>
             <div class="min-w-0">
-              <div class="text-[11px] font-bold text-indigo-600 uppercase tracking-wide">Syllabus Tracker</div>
-              <div class="text-sm sm:text-base font-bold text-slate-900 truncate" id="stDashboardPct">0% • खोलें →</div>
+              <div class="text-[9px] sm:text-[11px] font-bold text-indigo-600 uppercase tracking-tight sm:tracking-wide truncate">Syllabus</div>
+              <div class="text-[11px] sm:text-base font-bold text-slate-900 truncate" id="stDashboardPct">0% • खोलें →</div>
               <span id="statTotalTests" class="hidden">201 / 4017</span>
             </div>
           </button>
-          <div class="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 shadow-xs flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">✅</div>
-            <div>
-              <div class="text-[11px] font-medium text-slate-500">पूर्ण किए गए टेस्ट</div>
-              <div class="text-base sm:text-lg font-bold text-slate-900" id="statCompleted">0 / 201</div>
+          <div class="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 px-2 py-2 sm:px-4 sm:py-3 shadow-xs flex items-center gap-1.5 sm:gap-3 min-w-0">
+            <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm sm:text-lg shrink-0">✅</div>
+            <div class="min-w-0">
+              <div class="text-[9px] sm:text-[11px] font-medium text-slate-500 truncate">पूर्ण टेस्ट</div>
+              <div class="text-xs sm:text-lg font-bold text-slate-900 truncate" id="statCompleted">0 / 201</div>
             </div>
           </div>
-          <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl border border-slate-200/90 px-4 py-3 shadow-xs flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">🎯</div>
-            <div>
-              <div class="text-[11px] font-medium text-slate-500">औसत सटीकता</div>
-              <div class="text-base sm:text-lg font-bold text-slate-900" id="statAvgAcc">—</div>
+          <div class="bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 px-2 py-2 sm:px-4 sm:py-3 shadow-xs flex items-center gap-1.5 sm:gap-3 min-w-0">
+            <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm sm:text-lg shrink-0">🎯</div>
+            <div class="min-w-0">
+              <div class="text-[9px] sm:text-[11px] font-medium text-slate-500 truncate">सटीकता</div>
+              <div class="text-xs sm:text-lg font-bold text-slate-900 truncate" id="statAvgAcc">—</div>
             </div>
           </div>
         </div>
@@ -335,16 +347,6 @@
 
         </div>
 
-        <!-- Analytics Dashboard Panel (Collapsible) -->
-        <section id="analyticsPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">📊 Balkrishna Kushwaha — विषय-वार प्रदर्शन एवं विश्लेषण</h2>
-              <p class="text-xs text-slate-500 mt-0.5">आपके पूर्ण किए गए टेस्ट के आधार पर विषय-वार सटीकता, मजबूत और कमजोर अध्याय</p>
-            </div>
-            <button id="closeAnalyticsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">✕ बंद करें</button>
-          </div>
-          <div id="analyticsBody" class="space-y-4"></div>
         <div class="pt-1">
             <button type="button" id="homeOneLinerBtn" class="w-full p-4 rounded-2xl border border-amber-200 bg-amber-50/70 hover:bg-amber-100/80 transition cursor-pointer flex items-center justify-between gap-3 text-left shadow-xs">
               <div>
@@ -355,7 +357,6 @@
               <span class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold shrink-0">खोलें →</span>
             </button>
           </div>
-        </section>
 
         <!-- Paused Test Resume Banner -->
         <div id="pausedBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1804,7 +1805,15 @@
 
       const aBtn = document.getElementById('analyticsToggleBtn');
       const cABtn = document.getElementById('closeAnalyticsBtn');
-      if (aBtn) aBtn.addEventListener('click', () => { state.showAnalytics = !state.showAnalytics; renderAnalytics(); });
+      if (aBtn) aBtn.addEventListener('click', () => {
+        state.showAnalytics = !state.showAnalytics;
+        renderAnalytics();
+        if (state.showAnalytics) {
+          const p = document.getElementById('analyticsPanel');
+          if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
       if (cABtn) cABtn.addEventListener('click', () => { state.showAnalytics = false; renderAnalytics(); });
 
       const sAnsBtn = document.getElementById('showAnsBtn');
@@ -2039,6 +2048,32 @@
         backHomeBtn.addEventListener('click', () => {
           hideTestsSection();
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // Toggle collapsible search bar on 🔍 icon click
+      const searchToggleBtn = document.getElementById('searchToggleBtn');
+      const searchBarWrapper = document.getElementById('searchBarWrapper');
+      const closeSearchBtn = document.getElementById('closeSearchBtn');
+      if (searchToggleBtn && searchBarWrapper && searchInput) {
+        searchToggleBtn.addEventListener('click', () => {
+          const isHidden = searchBarWrapper.classList.contains('hidden');
+          if (isHidden) {
+            searchBarWrapper.classList.remove('hidden');
+            setTimeout(() => searchInput.focus(), 50);
+          } else {
+            searchBarWrapper.classList.add('hidden');
+          }
+        });
+      }
+      if (closeSearchBtn && searchBarWrapper && searchInput) {
+        closeSearchBtn.addEventListener('click', () => {
+          searchBarWrapper.classList.add('hidden');
+          if (searchInput.value) {
+            searchInput.value = '';
+            searchInput.dispatchEvent(new Event('input'));
+            hideTestsSection();
+          }
         });
       }
 
