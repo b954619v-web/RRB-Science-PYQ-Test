@@ -4109,8 +4109,9 @@
             <p class="text-[11px] text-emerald-600 font-semibold truncate">अनलॉक्ड • केवल Admin के लिए</p>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="adminLockNowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">🔒 लॉक करें</button>
+          <button id="adminPanelChangePinBtn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-bold cursor-pointer" title="Admin PIN बदलें">🔑 PIN बदलें</button>
         </div>
       </div>
     </header>
@@ -4119,7 +4120,7 @@
       <!-- Admin Tabs -->
       <div class="flex flex-wrap gap-2">
         <button type="button" data-admin-tab="html" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer">🌐 HTML सेक्शन</button>
-        <button id="adminOpenPdfBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold cursor-pointer">📄 PDF मैनेजर</button>
+        <button type="button" data-admin-tab="pdf" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">📄 PDF मैनेजर</button>
         <button type="button" data-admin-tab="notice" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">📢 होम नोटिस</button>
         <button type="button" data-admin-tab="reports" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🚩 रिपोर्ट्स (<span id="adminReportCountBadge">0</span>)</button>
         <button type="button" data-admin-tab="print" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🖨️ प्रिंट / PDF पेपर</button>
@@ -4154,6 +4155,50 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
           <h4 class="font-bold text-slate-800 text-xs sm:text-sm">अपलोड किए गए HTML सेक्शन</h4>
           <div id="admHtmlList" class="divide-y divide-slate-100 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- Tab 1B: PDF Manager (Inline inside Admin Panel) -->
+      <section id="adminTabPdf" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="font-bold text-slate-900 text-sm">📄 नया PDF अपलोड करें या लिंक जोड़ें</h3>
+            <span id="admPdfCountBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">0 PDF</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input id="admPdfTitleInput" type="text" placeholder="PDF का शीर्षक (जैसे: Physics Ch-1 Notes)" class="sm:col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <select id="admPdfSubjSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer">
+              <option value="Physics">Physics (भौतिक)</option>
+              <option value="Chemistry">Chemistry (रसायन)</option>
+              <option value="Biology">Biology (जीव विज्ञान)</option>
+              <option value="Maths &amp; Reasoning">Maths &amp; Reasoning</option>
+              <option value="GK / Other">GK / अन्य</option>
+            </select>
+            <input id="admPdfChapterInput" type="text" placeholder="चैप्टर टैग (वैकल्पिक)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <input id="admPdfUrlInput" type="url" placeholder="🔗 PDF लिंक (URL) पेस्ट करें (Google Drive / Direct PDF Link) — या नीचे फ़ाइल चुनें" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input id="admPdfFileInput" type="file" accept="application/pdf,.pdf" class="flex-1 text-xs sm:text-sm text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer" />
+            <button id="admPdfUploadBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer transition shrink-0">
+              📤 अपलोड / लिंक जोड़ें
+            </button>
+          </div>
+          <p id="admPdfUploadStatus" class="hidden text-xs font-semibold"></p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input id="admPdfSearchInput" type="search" placeholder="PDF नाम से खोजें..." class="sm:col-span-2 w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <select id="admPdfSubjFilter" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer">
+              <option value="All">📚 सभी विषय</option>
+              <option value="Physics">Physics (भौतिक)</option>
+              <option value="Chemistry">Chemistry (रसायन)</option>
+              <option value="Biology">Biology (जीव विज्ञान)</option>
+              <option value="Maths &amp; Reasoning">Maths &amp; Reasoning</option>
+              <option value="GK / Other">GK / अन्य</option>
+            </select>
+          </div>
+          <div id="admPdfList" class="divide-y divide-slate-100"></div>
         </div>
       </section>
 
@@ -5352,25 +5397,20 @@
         renderPdfList();
       }
 
-      function renderPdfList() {
-        if (!listEl) return;
-        const q = (searchInput?.value || '').trim().toLowerCase();
-        const subj = subjFilter?.value || 'All';
-
+      function renderPdfItemsInto(targetEl, qStr, subjStr) {
+        if (!targetEl) return;
+        const q = (qStr || '').trim().toLowerCase();
+        const subj = subjStr || 'All';
         const filtered = allPdfsCache.filter(item => {
           if (subj !== 'All' && item.subject !== subj) return false;
           if (q && !(item.title || '').toLowerCase().includes(q) && !(item.fileName || '').toLowerCase().includes(q) && !(item.chapterTag || '').toLowerCase().includes(q)) return false;
           return true;
         });
-
-        if (metaCount) metaCount.textContent = `${allPdfsCache.length} PDF उपलब्ध` + (isAdminUnlocked ? ' • Admin मोड सक्रिय' : ' • केवल पढ़ने/डाउनलोड के लिए');
-
         if (filtered.length === 0) {
-          listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">${allPdfsCache.length === 0 ? 'अभी कोई PDF अपलोड नहीं किया गया है।' : 'खोज से मेल खाने वाला कोई PDF नहीं मिला।'}</div>`;
+          targetEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">${allPdfsCache.length === 0 ? 'अभी कोई PDF अपलोड नहीं किया गया है।' : 'खोज से मेल खाने वाला कोई PDF नहीं मिला।'}</div>`;
           return;
         }
-
-        listEl.innerHTML = filtered.map((item, idx) => {
+        targetEl.innerHTML = filtered.map((item, idx) => {
           const dt = item.uploadedAt ? new Date(item.uploadedAt).toLocaleDateString('hi-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
           return `
             <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50/80 transition" data-pdf-id="${escHtml(item.id)}">
@@ -5397,6 +5437,18 @@
             </div>
           `;
         }).join('');
+      }
+
+      function renderPdfList() {
+        if (metaCount) metaCount.textContent = `${allPdfsCache.length} PDF उपलब्ध` + (isAdminUnlocked ? ' • Admin मोड सक्रिय' : ' • केवल पढ़ने/डाउनलोड के लिए');
+        const admBadge = document.getElementById('admPdfCountBadge');
+        if (admBadge) admBadge.textContent = `${allPdfsCache.length} PDF`;
+        renderPdfItemsInto(listEl, searchInput?.value || '', subjFilter?.value || 'All');
+        renderPdfItemsInto(
+          document.getElementById('admPdfList'),
+          document.getElementById('admPdfSearchInput')?.value || '',
+          document.getElementById('admPdfSubjFilter')?.value || 'All'
+        );
       }
 
       async function loadAndRenderPdfs() {
@@ -5441,6 +5493,7 @@
         } else { openPinModal('unlock'); }
       });
       changePinBtn?.addEventListener('click', () => { if (isAdminUnlocked) openPinModal('change'); });
+      document.getElementById('adminPanelChangePinBtn')?.addEventListener('click', () => { if (isAdminUnlocked) openPinModal('change'); });
       openAdminFromPdfBtn?.addEventListener('click', () => { if (window.openAdminPanel) window.openAdminPanel(); });
 
       function closePinModal() { pinModal?.classList.add('hidden'); afterUnlockAction = null; }
@@ -5464,6 +5517,7 @@
           setSavedPin(nextPin);
           closePinModal();
           showStatus('✅ Admin PIN सफलतापूर्वक बदल दिया गया!', false);
+          if (window.showToast) window.showToast('✅ Admin PIN सफलतापूर्वक बदल दिया गया!');
         } else {
           const cb = afterUnlockAction;
           isAdminUnlocked = true;
@@ -5496,30 +5550,40 @@
         return { viewUrl: u, downloadUrl: u, rawUrl: u };
       }
 
-      uploadBtn?.addEventListener('click', async () => {
+      async function handlePdfUploadFrom(tInp, sSel, cInp, uInp, fInp, stEl) {
         if (!isAdminUnlocked) { openPinModal('unlock'); return; }
-        const file = fileInput?.files?.[0];
-        const pdfUrl = (urlInput?.value || '').trim();
-        if (!file && !pdfUrl) { showStatus('कृपया PDF फ़ाइल चुनें या PDF लिंक (URL) दर्ज करें।', true); return; }
+        const showSt = (msg, isErr) => {
+          if (stEl) {
+            stEl.textContent = msg;
+            stEl.className = 'text-xs font-semibold ' + (isErr ? 'text-rose-600' : 'text-emerald-600');
+            stEl.classList.remove('hidden');
+            setTimeout(() => stEl.classList.add('hidden'), 2500);
+          } else {
+            showStatus(msg, isErr);
+          }
+        };
+        const file = fInp?.files?.[0];
+        const pdfUrl = (uInp?.value || '').trim();
+        if (!file && !pdfUrl) { showSt('कृपया PDF फ़ाइल चुनें या PDF लिंक (URL) दर्ज करें।', true); return; }
         if (pdfUrl && !file && !/^https?:\/\//i.test(pdfUrl)) {
-          showStatus('कृपया सही http:// या https:// PDF लिंक दर्ज करें।', true); return;
+          showSt('कृपया सही http:// या https:// PDF लिंक दर्ज करें।', true); return;
         }
         if (file && file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-          showStatus('कृपया केवल PDF (.pdf) फ़ाइल ही चुनें।', true); return;
+          showSt('कृपया केवल PDF (.pdf) फ़ाइल ही चुनें।', true); return;
         }
-        const subject = uploadSubjSel?.value || 'Physics';
-        const chapterTag = (chapterTagInput?.value || '').trim();
+        const subject = sSel?.value || 'Physics';
+        const chapterTag = (cInp?.value || '').trim();
         try {
           const minOrder = allPdfsCache.reduce((m, x) => typeof x.order === 'number' ? Math.min(m, x.order) : m, 0);
           if (file) {
-            const title = (titleInput?.value || '').trim() || file.name.replace(/\.pdf$/i, '');
+            const title = (tInp?.value || '').trim() || file.name.replace(/\.pdf$/i, '');
             await savePdfRecord({
               id: 'pdf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
               title, subject, chapterTag, fileName: file.name, size: file.size,
               uploadedAt: Date.now(), order: minOrder - 1, blob: file
             });
           } else {
-            const title = (titleInput?.value || '').trim() || 'PDF Link';
+            const title = (tInp?.value || '').trim() || 'PDF Link';
             await savePdfRecord({
               id: 'pdf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
               title, subject, chapterTag, fileName: 'PDF Link', size: 0,
@@ -5527,14 +5591,26 @@
               uploadedAt: Date.now(), order: minOrder - 1
             });
           }
-          titleInput.value = ''; chapterTagInput.value = ''; fileInput.value = '';
-          if (urlInput) urlInput.value = '';
+          if (tInp) tInp.value = '';
+          if (cInp) cInp.value = '';
+          if (fInp) fInp.value = '';
+          if (uInp) uInp.value = '';
           await loadAndRenderPdfs();
-          showStatus('✅ PDF सफलतापूर्वक सेव और पब्लिश हो गया!', false);
+          showSt('✅ PDF सफलतापूर्वक सेव और पब्लिश हो गया!', false);
         } catch (err) {
-          showStatus('अपलोड करने में त्रुटि हुई: ' + (err?.message || 'Storage error'), true);
+          showSt('अपलोड करने में त्रुटि हुई: ' + (err?.message || 'Storage error'), true);
         }
-      });
+      }
+
+      uploadBtn?.addEventListener('click', () => handlePdfUploadFrom(titleInput, uploadSubjSel, chapterTagInput, urlInput, fileInput, uploadStatus));
+      document.getElementById('admPdfUploadBtn')?.addEventListener('click', () => handlePdfUploadFrom(
+        document.getElementById('admPdfTitleInput'),
+        document.getElementById('admPdfSubjSelect'),
+        document.getElementById('admPdfChapterInput'),
+        document.getElementById('admPdfUrlInput'),
+        document.getElementById('admPdfFileInput'),
+        document.getElementById('admPdfUploadStatus')
+      ));
 
       const RP_QR_PNG_B64 = "iVBORw0KGgoAAAANSUhEUgAAAIQAAACECAIAAADeJhTwAAADLklEQVR4nO2dQU4kMQwAGbQP2CN/4P9P4Q8c9wezR4LAki3bdA2qOu42PZkuOZ7ESfp2v9+fhMHz1Q2QD5QBQhkglAFCGSCUAUIZIP5E//H35XX8w/69v317//Pfp+i0P2rnFNH3NTJAKAOEMkCEOeOk06dX+9zo+qgNUe7ZyE/bz8HIAKEMEMoAkcoZJ5m+L9O3Vvv0Tu7JfFY1r0w9hxMjA4QyQCgDRDlnTBH1uZ25oMw9o358Y36sipEBQhkglAHispxRrRlU+/RqTjJnyCeUAUIZIMo546q+tZNXNmraG8/ByAChDBDKAJHKGRtrh6bqDRvro6ZqKlWMDBDKAKEMEGHOuGo8sbHeqVP3/snnYGSAUAYIZYC4RfvAq7/rO/WJ6u/3jXFGRHX8UX1WJ0YGCGWAUAaI1DijMy80lRtOpuaRptbXTtVRjAwQygChDBDlPX3b+ySiv820p7ovJNPOjTZHGBkglAFCGSDCuamTqXFG5v6Z+3TmizKfu/0dnZt6AJQBQhkgUvWMKp36x8bv96kck7l/tW0nRgYIZYBQBojUOONkaq5p+9yOKlO5pDMuMTJAKAOEMkCkzrWN5vczdPrcam2506dvj0UyGBkglAFCGSBW5qZOtuvb23NWHar3NzJAKAOEMkC0zkLPzDVN7Zv7yfts1/wjjAwQygChDBCtdVPV67f73O069vb3MjJAKAOEMkCU6xnRNSedvdAZtt/jNJUXXTf1wCgDhDJAjJ03NVWX3j4fcOpcKWvgvxxlgFAGiPK5thtnLmXyzcbYZeP9Th2MDBDKAKEMEOX9GVNsvHt16qzD7T0i7s94AJQBQhkgUvWMKTb2+nVyz8Y5hp08ZGSAUAYIZYBorbXNMHWW1FT/vrHPI6KaP4wMEMoAoQwQ5Xe7Tq0rnZqPyrA97zT1Pg8jA4QyQCgDRDlnTLGxV2PqvJOoDVPnjkQYGSCUAUIZIC7LGSdT55lP5YbO9e7P+CUoA4QyQJRzxtS+hM7a2e33Z0Rsn9drZIBQBghlgCjvz5hi4xyOqTzhubaiDBLKAHHZ/gz5ipEBQhkglAFCGSCUAUIZIJQB4j9BsUr/d14DuAAAAABJRU5ErkJggg==";
       let _pdfLibPromise = null;
@@ -5580,7 +5656,7 @@
         }
       }
 
-      listEl?.addEventListener('click', async (e) => {
+      async function handlePdfListClick(e) {
         const btn = e.target.closest('button[data-pdf-action]');
         if (!btn) return;
         const id = btn.closest('[data-pdf-id]')?.getAttribute('data-pdf-id');
@@ -5663,7 +5739,7 @@
           deleteMsg.textContent = `क्या आप "${item.title}" को स्थायी रूप से हटाना चाहते हैं?`;
           deleteModal.classList.remove('hidden');
         }
-      });
+      }
 
       document.getElementById('pdfEditCancelBtn')?.addEventListener('click', () => editModal?.classList.add('hidden'));
       document.getElementById('pdfEditCancelXBtn')?.addEventListener('click', () => editModal?.classList.add('hidden'));
@@ -5698,8 +5774,13 @@
         if (activeViewerUrl) { URL.revokeObjectURL(activeViewerUrl); activeViewerUrl = null; }
       });
 
+      listEl?.addEventListener('click', handlePdfListClick);
+      document.getElementById('admPdfList')?.addEventListener('click', handlePdfListClick);
+
       searchInput?.addEventListener('input', renderPdfList);
       subjFilter?.addEventListener('change', renderPdfList);
+      document.getElementById('admPdfSearchInput')?.addEventListener('input', renderPdfList);
+      document.getElementById('admPdfSubjFilter')?.addEventListener('change', renderPdfList);
 
       /* ---------- 1. Uploaded HTML Sections in Row 3 ---------- */
       let htmlSectionsCache = [];
@@ -6247,10 +6328,15 @@
               : 'admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer';
           });
           document.getElementById('adminTabHtml').classList.toggle('hidden', tab !== 'html');
+          document.getElementById('adminTabPdf').classList.toggle('hidden', tab !== 'pdf');
           document.getElementById('adminTabNotice').classList.toggle('hidden', tab !== 'notice');
           document.getElementById('adminTabReports').classList.toggle('hidden', tab !== 'reports');
           document.getElementById('adminTabPrint').classList.toggle('hidden', tab !== 'print');
           document.getElementById('adminTabBackup').classList.toggle('hidden', tab !== 'backup');
+          if (tab === 'pdf') {
+            loadAndRenderPdfs();
+            if (window.syncAllMediaWithCloud) window.syncAllMediaWithCloud();
+          }
           if (tab === 'print') initPrintTab();
         });
       });
@@ -6435,6 +6521,7 @@
         pdfView?.classList.add('hidden');
         adminView?.classList.remove('hidden');
         loadAndRenderHtmlSections();
+        loadAndRenderPdfs();
         loadNoticeIntoAdmin();
         renderAdminReports();
         window.scrollTo({ top: 0, behavior: 'auto' });
@@ -6453,7 +6540,6 @@
       });
 
       document.getElementById('backFromAdminBtn')?.addEventListener('click', window.closeAdminPanel);
-      document.getElementById('adminOpenPdfBtn')?.addEventListener('click', window.openPdfLibrary);
       document.getElementById('adminLockNowBtn')?.addEventListener('click', () => {
         isAdminUnlocked = false;
         try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); } catch (e) {}
