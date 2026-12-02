@@ -2538,6 +2538,14 @@
       } catch (e) { console.warn("Custom tests cloud sync warning:", e); }
     };
 
+    window.rpSyncNoticeToCloud = async function (notice) {
+      if (!db && window.__rpTryInitFirebase) await window.__rpTryInitFirebase();
+      if (!db || !notice) return;
+      try {
+        await setDoc(doc(db, "public_media", "railpath_notice"), { notice, updatedAt: Date.now() }, { merge: true });
+      } catch (e) { console.warn("Notice cloud sync warning:", e); }
+    };
+
     window.rpSyncQuestionEditsToCloud = async function (edits) {
       if (!db && window.__rpTryInitFirebase) await window.__rpTryInitFirebase();
       if (!db || !edits) return;
@@ -2634,9 +2642,31 @@
     };
 
     window.syncHtmlSectionToCloud = async function (rec) {
-      if (!currentUser || !rec || !rec.id) return;
+      if (!rec || !rec.id) return;
+      if (!db && window.__rpTryInitFirebase) await window.__rpTryInitFirebase();
+      if (!db) return;
       try {
         setSyncStatus("⏳ सेव हो रहा है...");
+        try {
+          await setDoc(doc(db, "public_media", `railpath_html_${rec.id}`), {
+            id: rec.id,
+            title: rec.title || '',
+            sub: rec.sub || '',
+            icon: rec.icon || '🌐',
+            html: rec.html || '',
+            createdAt: rec.createdAt || Date.now(),
+            updatedAt: Date.now()
+          });
+          const pubIdxRef = doc(db, "public_media", "railpath_media_index");
+          const pubSnap = await getDoc(pubIdxRef);
+          const pubIdx = pubSnap.exists() ? pubSnap.data() : {};
+          const pubHtmlIds = Array.isArray(pubIdx.htmlIds) ? pubIdx.htmlIds.slice() : [];
+          if (!pubHtmlIds.includes(rec.id)) pubHtmlIds.push(rec.id);
+          const pubDelHtmls = Object.assign({}, pubIdx.deletedHtmls || {});
+          delete pubDelHtmls[String(rec.id)];
+          await setDoc(pubIdxRef, { htmlIds: pubHtmlIds, deletedHtmls: pubDelHtmls, updatedAt: Date.now() }, { merge: true });
+        } catch (pubErr) { console.warn("Public HTML sync warning:", pubErr); }
+        if (!currentUser) { setSyncStatus("☁️ पब्लिश्ड"); return; }
         await setDoc(doc(db, "users", currentUser.uid, "data", `railpath_html_${rec.id}`), {
           id: rec.id,
           title: rec.title || '',
@@ -2661,7 +2691,20 @@
 
     window.deleteHtmlSectionFromCloud = async function (id) {
       markMediaDeletedLocal('htmls', id);
-      if (!currentUser || !id) return;
+      if (!id) return;
+      if (!db && window.__rpTryInitFirebase) await window.__rpTryInitFirebase();
+      if (db) {
+        try {
+          await deleteDoc(doc(db, "public_media", `railpath_html_${id}`)).catch(() => {});
+          const pubIdxRef = doc(db, "public_media", "railpath_media_index");
+          const pubSnap = await getDoc(pubIdxRef);
+          const pubIdx = pubSnap.exists() ? pubSnap.data() : {};
+          const pubHtmlIds = (Array.isArray(pubIdx.htmlIds) ? pubIdx.htmlIds : []).filter(x => String(x) !== String(id));
+          const pubDelHtmls = Object.assign({}, pubIdx.deletedHtmls || {}, { [String(id)]: Date.now() });
+          await setDoc(pubIdxRef, { htmlIds: pubHtmlIds, deletedHtmls: pubDelHtmls, updatedAt: Date.now() }, { merge: true });
+        } catch (pubErr) { console.warn("Public HTML delete warning:", pubErr); }
+      }
+      if (!currentUser) return;
       try {
         setSyncStatus("⏳ सेव हो रहा है...");
         await deleteDoc(doc(db, "users", currentUser.uid, "data", `railpath_html_${id}`)).catch(() => {});
@@ -2691,9 +2734,13 @@
           const pubIdxSnap = await getDoc(pubIdxRef);
           const pubIdx = pubIdxSnap.exists() ? pubIdxSnap.data() : {};
           const pubPdfIds = Array.isArray(pubIdx.pdfIds) ? pubIdx.pdfIds.slice() : [];
+          const pubHtmlIds = Array.isArray(pubIdx.htmlIds) ? pubIdx.htmlIds.slice() : [];
           const pubDelPdfs = pubIdx.deletedPdfs || {};
+          const pubDelHtmls = pubIdx.deletedHtmls || {};
           const localPdfsNow = await bridge.getAllPdfs();
+          const localHtmlsNow = await bridge.getAllHtmlSections();
           const localPdfNowMap = {}; localPdfsNow.forEach(p => { localPdfNowMap[String(p.id)] = p; });
+          const localHtmlNowMap = {}; localHtmlsNow.forEach(h => { localHtmlNowMap[String(h.id)] = h; });
           const localDelNow = getDeletedMediaLog();
 
           for (const id of pubPdfIds) {
@@ -2723,8 +2770,19 @@
                 pubIdxDirty = true;
               }
             }
+            for (const h of localHtmlsNow) {
+              const sid = String(h.id);
+              if (!pubHtmlIds.some(x => String(x) === sid) && !pubDelHtmls[sid]) {
+                await setDoc(doc(db, "public_media", `railpath_html_${h.id}`), {
+                  id: h.id, title: h.title || '', sub: h.sub || '', icon: h.icon || '🌐', html: h.html || '',
+                  createdAt: h.createdAt || Date.now(), updatedAt: Date.now()
+                });
+                pubHtmlIds.push(h.id);
+                pubIdxDirty = true;
+              }
+            }
             if (pubIdxDirty) {
-              await setDoc(pubIdxRef, { pdfIds: pubPdfIds, deletedPdfs: pubDelPdfs, updatedAt: Date.now() }, { merge: true });
+              await setDoc(pubIdxRef, { pdfIds: pubPdfIds, htmlIds: pubHtmlIds, deletedPdfs: pubDelPdfs, deletedHtmls: pubDelHtmls, updatedAt: Date.now() }, { merge: true });
             }
           }
           try {
@@ -2773,8 +2831,32 @@
               if (window.rpApplyQuestionEdits) window.rpApplyQuestionEdits(mergedEdits);
             }
           } catch (qEdErr) {}
-          if (pubUiDirty && window.railpathMediaBridge.refreshUi) {
-            await window.railpathMediaBridge.refreshUi();
+          for (const id of pubHtmlIds) {
+            const sid = String(id);
+            if (!localHtmlNowMap[sid] && !localDelNow.htmls[sid]) {
+              const hSnap = await getDoc(doc(db, "public_media", `railpath_html_${id}`));
+              if (hSnap.exists()) {
+                const hd = hSnap.data();
+                await bridge.saveHtmlSectionRaw({ id: hd.id, title: hd.title || '', sub: hd.sub || '', icon: hd.icon || '🌐', html: hd.html || '', createdAt: hd.createdAt || Date.now() });
+                pubUiDirty = true;
+              }
+            }
+          }
+          for (const id of Object.keys(pubDelHtmls)) {
+            if (localHtmlNowMap[id] && (pubDelHtmls[id] > (localHtmlNowMap[id].createdAt || 0))) {
+              await bridge.deleteHtmlSectionRaw(localHtmlNowMap[id].id);
+              pubUiDirty = true;
+            }
+          }
+          try {
+            const nSnap = await getDoc(doc(db, "public_media", "railpath_notice"));
+            if (nSnap.exists() && nSnap.data().notice) {
+              localStorage.setItem('railpath_admin_notice_v1', JSON.stringify(nSnap.data().notice));
+              if (bridge.refreshMetaUI) bridge.refreshMetaUI();
+            }
+          } catch (nErr) {}
+          if (pubUiDirty && bridge.refreshMediaUI) {
+            await bridge.refreshMediaUI();
           }
         } catch (pubSyncErr) {
           console.warn("Public media sync skipped:", pubSyncErr);
@@ -3786,7 +3868,6 @@
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="adminOpenPdfBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">📄 PDF मैनेजर</button>
           <button id="adminLockNowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold cursor-pointer">🔒 लॉक करें</button>
         </div>
       </div>
@@ -3796,11 +3877,10 @@
       <!-- Admin Tabs -->
       <div class="flex flex-wrap gap-2">
         <button type="button" data-admin-tab="html" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer">🌐 HTML सेक्शन</button>
+        <button id="adminOpenPdfBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs sm:text-sm font-bold cursor-pointer">📄 PDF मैनेजर</button>
         <button type="button" data-admin-tab="notice" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">📢 होम नोटिस</button>
         <button type="button" data-admin-tab="reports" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🚩 रिपोर्ट्स (<span id="adminReportCountBadge">0</span>)</button>
-        <button type="button" data-admin-tab="mapping" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🔗 सिलेबस लिंकिंग</button>
         <button type="button" data-admin-tab="print" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">🖨️ प्रिंट / PDF पेपर</button>
-        <button type="button" data-admin-tab="qmanager" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">📝 टेस्ट / प्रश्न संपादक</button>
         <button type="button" data-admin-tab="backup" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-bold cursor-pointer">💾 बैकअप / रीस्टोर</button>
       </div>
 
@@ -3860,43 +3940,6 @@
         <div id="admReportsList" class="divide-y divide-slate-100 text-xs"></div>
       </section>
 
-      <!-- Tab 4: Syllabus Tracker Custom Mapping -->
-      <section id="adminTabMapping" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h3 class="font-bold text-slate-900 text-sm">🔗 Syllabus Tracker से सीधा टेस्ट लिंकिंग (Custom Mapping)</h3>
-              <p class="text-xs text-slate-500 mt-0.5">किसी भी टेस्ट को Syllabus Tracker के मनचाहे विषय, अध्याय और कॉलम से जोड़ें — टेस्ट पूरा करते ही ट्रैकर अपने-आप अपडेट होगा।</p>
-            </div>
-            <button id="admMapSyncNowBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold cursor-pointer shrink-0">⚡ अभी सिंक करें</button>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <select id="admMapCatFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm">
-              <option value="all">सभी श्रेणियाँ (201 टेस्ट)</option>
-              <option value="sm">Science Magnet</option>
-              <option value="pyq">PYQ 2025–26</option>
-              <option value="notes">Class Notes</option>
-            </select>
-            <input id="admMapTestSearch" type="text" placeholder="टेस्ट खोजें (नाम या अध्याय)..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
-          </div>
-          <div class="grid grid-cols-1 gap-2.5">
-            <select id="admMapTestSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <select id="admMapChapterSelect" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
-            <select id="admMapColSelect" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
-          </div>
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <p id="admMapStatus" class="text-xs font-semibold text-emerald-600"></p>
-            <button id="admMapSaveBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold cursor-pointer">🔗 लिंक सेव करें</button>
-          </div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
-          <h4 class="font-bold text-slate-800 text-xs sm:text-sm">सेव किए गए कस्टम सिलेबस लिंक</h4>
-          <div id="admMapList" class="divide-y divide-slate-100 text-xs"></div>
-        </div>
-      </section>
-
       <!-- Tab 5: Printable Test Paper Export -->
       <section id="adminTabPrint" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
         <div>
@@ -3947,62 +3990,6 @@
           </label>
         </div>
         <p id="admBackupStatus" class="text-xs font-semibold"></p>
-      </section>
-
-      <!-- Tab 7: Full Test & Question Manager -->
-      <section id="adminTabQManager" class="hidden space-y-3">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="font-bold text-slate-900 text-sm">📝 टेस्ट और प्रश्न संपादक (सभी यूज़र्स के लिए अपडेट)</h3>
-            <button id="admNewTestToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">➕ नया टेस्ट बनाएँ</button>
-          </div>
-          <div id="admNewTestBox" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="admNewTestTitle" type="text" placeholder="टेस्ट का नाम (जैसे: Ch 15: विशेष प्रश्न)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm" />
-              <select id="admNewTestCat" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm">
-                <option value="notes">📖 Class Notes Test</option>
-                <option value="pyq">📚 PYQ 2025–26</option>
-                <option value="sm">🧪 Science Magnet Test</option>
-              </select>
-              <select id="admNewTestSubj" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm">
-                <option value="Physics">भौतिक विज्ञान (Physics)</option>
-                <option value="Chemistry">रसायन विज्ञान (Chemistry)</option>
-                <option value="Biology">जीव विज्ञान (Biology)</option>
-              </select>
-              <input id="admNewTestMins" type="number" min="1" value="15" placeholder="समय (मिनट)" class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm" />
-            </div>
-            <div class="pt-1 border-t border-slate-200 space-y-1.5">
-              <label class="block text-xs font-bold text-slate-700">📄 HTML फ़ाइल से प्रश्न इम्पोर्ट करें (वैकल्पिक):</label>
-              <input id="admNewTestHtmlFile" type="file" accept=".html,.htm,text/html" class="w-full text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 cursor-pointer" />
-              <p id="admNewTestHtmlStatus" class="hidden text-[11px] font-semibold text-emerald-700"></p>
-            </div>
-            <div class="flex items-center justify-end gap-2">
-              <button id="admNewTestCreateBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">✅ टेस्ट जोड़ें</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <select id="admQmCatFilter" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm">
-              <option value="all">सभी श्रेणियाँ</option>
-              <option value="notes">📖 Class Notes Test</option>
-              <option value="pyq">📚 PYQ 2025–26</option>
-              <option value="sm">🧪 Science Magnet Test</option>
-            </select>
-            <input id="admQmTestSearch" type="text" placeholder="टेस्ट नाम खोजें..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
-            <select id="admQmTestSelect" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm"></select>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <input id="admQmQSearch" type="text" placeholder="टेस्ट के अंदर प्रश्न खोजें..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
-            <button id="admQmAddQBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">➕ इस टेस्ट में नया प्रश्न जोड़ें</button>
-          </div>
-          <div id="admQmList" class="divide-y divide-slate-100 max-h-[55vh] overflow-y-auto text-xs"></div>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-bold text-slate-800 text-xs sm:text-sm">📚 कस्टम टेस्ट क्रम व प्रबंधन (सभी यूज़र्स के लिए लाइव)</h4>
-            <span id="admCustomTestsSyncStatus" class="text-[11px] font-semibold text-emerald-700"></span>
-          </div>
-          <div id="admCustomTestsList" class="divide-y divide-slate-100 text-xs"></div>
-        </div>
       </section>
     </main>
   </div>
@@ -5552,6 +5539,7 @@
         };
         try { localStorage.setItem(NOTICE_KEY, JSON.stringify(notice)); } catch (e) {}
         renderHomeNotice();
+        if (window.rpSyncNoticeToCloud) window.rpSyncNoticeToCloud(notice);
         if (window.saveProgressToCloud) window.saveProgressToCloud();
         document.getElementById('admNoticeStatus').textContent = '✅ होम नोटिस अपडेट हो गया!';
       });
@@ -5637,7 +5625,6 @@
         const reps = loadReports().map(r => r.id === reportId ? Object.assign({}, r, { resolved: true }) : r);
         saveReports(reps);
         renderAdminReports();
-        renderQmQuestions();
 
         const st = document.getElementById('admEditQStatus');
         if (st) {
@@ -5792,13 +5779,9 @@
           document.getElementById('adminTabHtml').classList.toggle('hidden', tab !== 'html');
           document.getElementById('adminTabNotice').classList.toggle('hidden', tab !== 'notice');
           document.getElementById('adminTabReports').classList.toggle('hidden', tab !== 'reports');
-          document.getElementById('adminTabMapping').classList.toggle('hidden', tab !== 'mapping');
           document.getElementById('adminTabPrint').classList.toggle('hidden', tab !== 'print');
           document.getElementById('adminTabBackup').classList.toggle('hidden', tab !== 'backup');
-          document.getElementById('adminTabQManager')?.classList.toggle('hidden', tab !== 'qmanager');
-          if (tab === 'mapping') initMappingTab();
           if (tab === 'print') initPrintTab();
-          if (tab === 'qmanager') initQManagerTab();
         });
       });
 
@@ -5824,355 +5807,6 @@
           ? filtered.map(t => `<option value="${escHtml(t.id)}">${map[t.id] ? '🔗 ' : ''}[${escHtml((t.category || '').toUpperCase())}] ${escHtml(t.titleHi || t.titleEn)} (${t.questions.length} Q)</option>`).join('')
           : '<option value="">कोई टेस्ट नहीं मिला</option>';
       }
-      function renderMappingList() {
-        const list = document.getElementById('admMapList');
-        if (!list) return;
-        const map = loadCustomSyllabusMap();
-        const keys = Object.keys(map);
-        if (!keys.length) {
-          list.innerHTML = '<div class="py-5 text-center text-slate-400">अभी कोई कस्टम सिलेबस लिंक नहीं जोड़ा गया है।</div>';
-          return;
-        }
-        const cols = (window.getSyllabusCatalog ? window.getSyllabusCatalog().cols : ['Chapter Done','Notes','PYQs','1st Rev','2nd Rev','Test']);
-        list.innerHTML = keys.map(tid => {
-          const item = map[tid];
-          const t = (typeof TESTS_DATA !== 'undefined') ? TESTS_DATA.find(x => x.id === tid) : null;
-          const tName = t ? (t.titleHi || t.titleEn) : tid;
-          const colLabel = cols[item.colIndex] || 'Test';
-          return `
-            <div class="py-2.5 flex items-center justify-between gap-2" data-map-tid="${escHtml(tid)}">
-              <div class="min-w-0">
-                <div class="font-bold text-slate-900 truncate">${escHtml(tName)}</div>
-                <div class="text-slate-500 truncate">→ ${escHtml(item.syllabusKey.replace('|', ' • '))} <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${escHtml(colLabel)}</span></div>
-              </div>
-              <button type="button" class="adm-map-del px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer shrink-0">🗑️</button>
-            </div>
-          `;
-        }).join('');
-      }
-      function initMappingTab() {
-        populateTestSelect(
-          document.getElementById('admMapTestSelect'),
-          document.getElementById('admMapCatFilter')?.value || 'all',
-          document.getElementById('admMapTestSearch')?.value || ''
-        );
-        const chSel = document.getElementById('admMapChapterSelect');
-        const colSel = document.getElementById('admMapColSelect');
-        if (window.getSyllabusCatalog && chSel && colSel) {
-          const cat = window.getSyllabusCatalog();
-          chSel.innerHTML = cat.subjects.map(s =>
-            `<optgroup label="${escHtml(s.name)}">${s.items.map(it => `<option value="${escHtml(it.k)}">${escHtml(it.n)}${it.hi ? ' (' + escHtml(it.hi) + ')' : ''}</option>`).join('')}</optgroup>`
-          ).join('');
-          colSel.innerHTML = cat.cols.map((c, idx) => `<option value="${idx}" ${idx === 5 ? 'selected' : ''}>${escHtml(c)}</option>`).join('');
-        }
-        renderMappingList();
-      }
-      document.getElementById('admMapCatFilter')?.addEventListener('change', initMappingTab);
-      document.getElementById('admMapTestSearch')?.addEventListener('input', () => {
-        populateTestSelect(
-          document.getElementById('admMapTestSelect'),
-          document.getElementById('admMapCatFilter')?.value || 'all',
-          document.getElementById('admMapTestSearch')?.value || ''
-        );
-      });
-      document.getElementById('admMapSaveBtn')?.addEventListener('click', () => {
-        const tid = document.getElementById('admMapTestSelect')?.value;
-        const syllabusKey = document.getElementById('admMapChapterSelect')?.value;
-        const colIndex = parseInt(document.getElementById('admMapColSelect')?.value || '5', 10);
-        const stEl = document.getElementById('admMapStatus');
-        if (!tid || !syllabusKey) {
-          if (stEl) stEl.textContent = 'कृपया टेस्ट और अध्याय दोनों चुनें।';
-          return;
-        }
-        const map = loadCustomSyllabusMap();
-        map[tid] = { syllabusKey, colIndex };
-        saveCustomSyllabusMap(map);
-        if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus();
-        initMappingTab();
-        if (stEl) stEl.textContent = '✅ सिलेबस लिंक सेव व सिंक हो गया!';
-      });
-      document.getElementById('admMapSyncNowBtn')?.addEventListener('click', () => {
-        if (window.syncRailPathToSyllabus) window.syncRailPathToSyllabus();
-        const stEl = document.getElementById('admMapStatus');
-        if (stEl) stEl.textContent = '✅ सभी पूरे किए गए टेस्ट Syllabus Tracker से सिंक हो गए!';
-      });
-      document.getElementById('admMapList')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.adm-map-del');
-        if (!btn) return;
-        const tid = btn.closest('[data-map-tid]')?.getAttribute('data-map-tid');
-        if (!tid) return;
-        const map = loadCustomSyllabusMap();
-        delete map[tid];
-        saveCustomSyllabusMap(map);
-        initMappingTab();
-      });
-
-      /* Tab 5: Printable Test Paper Export Logic */
-      function renderQmQuestions() {
-        const sel = document.getElementById('admQmTestSelect');
-        const list = document.getElementById('admQmList');
-        if (!sel || !list || typeof TESTS_DATA === 'undefined') return;
-        const test = TESTS_DATA.find(x => x.id === sel.value);
-        if (!test) { list.innerHTML = '<div class="py-6 text-center text-slate-400">कोई टेस्ट नहीं मिला।</div>'; return; }
-        const qSearch = (document.getElementById('admQmQSearch')?.value || '').trim().toLowerCase();
-        const letters = ['A', 'B', 'C', 'D', 'E'];
-        const items = (test.questions || []).map((q, idx) => ({ q, idx })).filter(({ q }) => {
-          if (!qSearch) return true;
-          return (q.q || '').toLowerCase().includes(qSearch);
-        });
-        if (!items.length) { list.innerHTML = '<div class="py-6 text-center text-slate-400">कोई प्रश्न नहीं मिला।</div>'; return; }
-        list.innerHTML = items.map(({ q, idx }) => {
-          const plain = (q.q || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-          return `
-            <div class="py-2.5 flex items-center justify-between gap-2" data-qm-idx="${idx}">
-              <div class="min-w-0">
-                <div class="font-semibold text-slate-900 truncate">Q${idx + 1}. ${escHtml(plain)}</div>
-                <div class="text-[11px] text-emerald-700">सही उत्तर: (${letters[q.a] || 'A'})</div>
-              </div>
-              <button type="button" class="qm-edit-btn px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold cursor-pointer shrink-0">✏️ संपादित करें</button>
-            </div>
-          `;
-        }).join('');
-      }
-
-      function renderCustomTestsManager() {
-        const box = document.getElementById('admCustomTestsList');
-        if (!box) return;
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem('rp_custom_tests_v1') || '[]'); } catch (e) {}
-        if (!list.length) {
-          box.innerHTML = '<div class="py-4 text-center text-slate-400">अभी कोई कस्टम टेस्ट नहीं बनाया गया है।</div>';
-          return;
-        }
-        box.innerHTML = list.map((t, idx) => `
-          <div class="py-2.5 flex items-center justify-between gap-2" data-ct-idx="${idx}">
-            <div class="min-w-0">
-              <div class="font-bold text-slate-900 truncate">${escHtml(t.titleHi || t.titleEn)}</div>
-              <div class="text-[11px] text-slate-500">${escHtml((t.category || '').toUpperCase())} • ${escHtml(t.subjectHi || t.subject)} • ${(t.questions || []).length} प्रश्न</div>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-ct-act="up" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold disabled:opacity-40 cursor-pointer">⬆️</button>
-              <button type="button" data-ct-act="down" ${idx === list.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-slate-700 font-bold disabled:opacity-40 cursor-pointer">⬇️</button>
-              <button type="button" data-ct-act="del" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer">🗑️</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      document.getElementById('admCustomTestsList')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('button[data-ct-act]');
-        if (!btn) return;
-        const idx = parseInt(btn.closest('[data-ct-idx]')?.getAttribute('data-ct-idx') || '-1', 10);
-        const act = btn.getAttribute('data-ct-act');
-        let list = [];
-        try { list = JSON.parse(localStorage.getItem('rp_custom_tests_v1') || '[]'); } catch (e) {}
-        if (idx < 0 || idx >= list.length) return;
-        let delIds = [];
-        try { delIds = JSON.parse(localStorage.getItem('rp_custom_tests_deleted_v1') || '[]'); } catch (e) {}
-        if (act === 'up' && idx > 0) {
-          const tmp = list[idx - 1]; list[idx - 1] = list[idx]; list[idx] = tmp;
-        } else if (act === 'down' && idx < list.length - 1) {
-          const tmp = list[idx + 1]; list[idx + 1] = list[idx]; list[idx] = tmp;
-        } else if (act === 'del') {
-          const removed = list.splice(idx, 1)[0];
-          if (removed && removed.id && !delIds.includes(removed.id)) delIds.push(removed.id);
-        }
-        try {
-          localStorage.setItem('rp_custom_tests_v1', JSON.stringify(list));
-          localStorage.setItem('rp_custom_tests_deleted_v1', JSON.stringify(delIds));
-        } catch (err) {}
-        if (typeof TESTS_DATA !== 'undefined') {
-          for (let i = TESTS_DATA.length - 1; i >= 0; i--) {
-            if (String(TESTS_DATA[i].id || '').startsWith('custom-')) TESTS_DATA.splice(i, 1);
-          }
-          for (let i = list.length - 1; i >= 0; i--) TESTS_DATA.unshift(list[i]);
-        }
-        if (window.rpSyncCustomTestsToCloud) window.rpSyncCustomTestsToCloud(list, delIds);
-        initQManagerTab();
-        if (window.renderHome) window.renderHome();
-      });
-
-      function initQManagerTab() {
-        populateTestSelect(
-          document.getElementById('admQmTestSelect'),
-          document.getElementById('admQmCatFilter')?.value || 'all',
-          document.getElementById('admQmTestSearch')?.value || ''
-        );
-        renderQmQuestions();
-        renderCustomTestsManager();
-      }
-
-      document.getElementById('admQmCatFilter')?.addEventListener('change', initQManagerTab);
-      document.getElementById('admQmTestSearch')?.addEventListener('input', initQManagerTab);
-      document.getElementById('admQmTestSelect')?.addEventListener('change', renderQmQuestions);
-      document.getElementById('admQmQSearch')?.addEventListener('input', renderQmQuestions);
-
-      document.getElementById('admQmList')?.addEventListener('click', (e) => {
-        const btn = e.target.closest('.qm-edit-btn');
-        if (!btn) return;
-        const qi = parseInt(btn.closest('[data-qm-idx]')?.getAttribute('data-qm-idx') || '-1', 10);
-        const tid = document.getElementById('admQmTestSelect')?.value;
-        const test = (typeof TESTS_DATA !== 'undefined') ? TESTS_DATA.find(x => x.id === tid) : null;
-        if (!test || qi < 0 || !test.questions[qi]) return;
-        const q = test.questions[qi];
-        pendingEditReport = { test, qIdx: qi, q, reportId: null, isNew: false };
-        document.getElementById('admEditQMeta').textContent = `${test.titleHi || test.titleEn} • प्रश्न ${qi + 1}`;
-        document.getElementById('admEditQText').value = q.q || '';
-        for (let i = 0; i < 4; i++) document.getElementById('admEditOpt' + i).value = (q.o && q.o[i]) ? q.o[i] : '';
-        document.getElementById('admEditCorrect').value = String(typeof q.a === 'number' ? q.a : 0);
-        document.getElementById('admEditSol').value = q.s || '';
-        document.getElementById('admEditQStatus')?.classList.add('hidden');
-        document.getElementById('admEditQuestionModal')?.classList.remove('hidden');
-      });
-
-      document.getElementById('admQmAddQBtn')?.addEventListener('click', () => {
-        const tid = document.getElementById('admQmTestSelect')?.value;
-        const test = (typeof TESTS_DATA !== 'undefined') ? TESTS_DATA.find(x => x.id === tid) : null;
-        if (!test) return;
-        pendingEditReport = { test, qIdx: (test.questions || []).length, q: null, reportId: null, isNew: true };
-        document.getElementById('admEditQMeta').textContent = `${test.titleHi || test.titleEn} • नया प्रश्न जोड़ें`;
-        document.getElementById('admEditQText').value = '';
-        for (let i = 0; i < 4; i++) document.getElementById('admEditOpt' + i).value = '';
-        document.getElementById('admEditCorrect').value = '0';
-        document.getElementById('admEditSol').value = '';
-        document.getElementById('admEditQStatus')?.classList.add('hidden');
-        document.getElementById('admEditQuestionModal')?.classList.remove('hidden');
-      });
-
-      document.getElementById('admNewTestToggleBtn')?.addEventListener('click', () => {
-        document.getElementById('admNewTestBox')?.classList.toggle('hidden');
-      });
-      let pendingImportedQuestions = [];
-      function parseQuestionsFromHtmlText(htmlStr) {
-        if (!htmlStr) return [];
-        // 1. Check if RailPath TESTS_DATA JSON is embedded
-        const mData = htmlStr.match(/const\s+TESTS_DATA\s*=\s*(\[.*?\]);/s);
-        if (mData) {
-          try {
-            const arr = JSON.parse(mData[1]);
-            const qs = [];
-            arr.forEach(t => (t.questions || []).forEach(q => qs.push(q)));
-            if (qs.length) return qs;
-          } catch (e) {}
-        }
-        const doc = new DOMParser().parseFromString(htmlStr, 'text/html');
-        // 2. Check .q-item blocks (RailPath printable paper format)
-        const qItems = doc.querySelectorAll('.q-item');
-        if (qItems.length) {
-          const qs = [];
-          qItems.forEach(item => {
-            const qTxt = (item.querySelector('.q-txt')?.innerHTML || '').replace(/^<b>Q\d+\.<\/b>\s*/i, '').trim();
-            const optEls = item.querySelectorAll('.opt');
-            const opts = [];
-            let ansIdx = 0;
-            optEls.forEach((el, idx) => {
-              if (el.classList.contains('ans-hi')) ansIdx = idx;
-              const sp = el.querySelector('span');
-              opts.push((sp ? sp.innerHTML : el.innerHTML).replace(/^<b>\([A-E1-5]\)<\/b>\s*/i, '').trim());
-            });
-            const solEl = item.querySelector('.sol');
-            const sol = solEl ? solEl.innerHTML.trim() : '';
-            if (qTxt && opts.length >= 2) {
-              while (opts.length < 4) opts.push('');
-              qs.push({ q: qTxt, o: opts.slice(0, 4), a: ansIdx, s: sol, si: [] });
-            }
-          });
-          if (qs.length) return qs;
-        }
-        // 3. Generic plain-text / paragraph Q&A parser
-        const text = (doc.body ? doc.body.innerText : htmlStr).replace(/\r/g, '');
-        const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-        const qs = [];
-        let cur = null;
-        const lettersMap = { A: 0, B: 1, C: 2, D: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
-        lines.forEach(ln => {
-          const mq = ln.match(/^(?:Q\.?\s*\d+|प्रश्न\s*\d+|\d+[.)])\s+(.+)/i);
-          if (mq) {
-            if (cur && cur.o.length >= 2) { while (cur.o.length < 4) cur.o.push(''); qs.push(cur); }
-            cur = { q: mq[1].trim(), o: [], a: 0, s: '', si: [] };
-            return;
-          }
-          if (!cur) return;
-          const mo = ln.match(/^\(?([A-D1-4])[.)\]]\s*(.+)/i);
-          if (mo && cur.o.length < 4) {
-            cur.o.push(mo[2].trim());
-            return;
-          }
-          const ma = ln.match(/^(?:उत्तर|Ans|Answer)\s*[:：-]\s*\(?([A-D1-4])\)?/i);
-          if (ma) {
-            cur.a = lettersMap[ma[1].toUpperCase()] ?? 0;
-            return;
-          }
-          const ms = ln.match(/^(?:व्याख्या|Solution|Exp|Explanation)\s*[:：-]\s*(.+)/i);
-          if (ms) {
-            cur.s = ms[1].trim();
-          }
-        });
-        if (cur && cur.o.length >= 2) { while (cur.o.length < 4) cur.o.push(''); qs.push(cur); }
-        return qs;
-      }
-
-      document.getElementById('admNewTestHtmlFile')?.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        const stEl = document.getElementById('admNewTestHtmlStatus');
-        pendingImportedQuestions = [];
-        if (!file) { if (stEl) stEl.classList.add('hidden'); return; }
-        const r = new FileReader();
-        r.onload = () => {
-          pendingImportedQuestions = parseQuestionsFromHtmlText(String(r.result || ''));
-          const titleInp = document.getElementById('admNewTestTitle');
-          if (titleInp && !titleInp.value.trim()) {
-            titleInp.value = file.name.replace(/\.(html?|HTML?)$/, '');
-          }
-          if (stEl) {
-            stEl.textContent = pendingImportedQuestions.length
-              ? `✅ HTML फ़ाइल से ${pendingImportedQuestions.length} प्रश्न पढ़े गए!`
-              : '⚠️ इस HTML फ़ाइल से प्रश्न नहीं मिले (आप खाली टेस्ट बनाकर बाद में प्रश्न जोड़ सकते हैं)।';
-            stEl.classList.remove('hidden');
-          }
-        };
-        r.readAsText(file);
-      });
-
-      document.getElementById('admNewTestCreateBtn')?.addEventListener('click', () => {
-        const title = (document.getElementById('admNewTestTitle')?.value || '').trim();
-        if (!title || typeof TESTS_DATA === 'undefined') return;
-        const cat = document.getElementById('admNewTestCat')?.value || 'notes';
-        const subj = document.getElementById('admNewTestSubj')?.value || 'Physics';
-        const mins = Math.max(1, parseInt(document.getElementById('admNewTestMins')?.value || '15', 10));
-        const subjMap = { Physics: 'भौतिक विज्ञान', Chemistry: 'रसायन विज्ञान', Biology: 'जीव विज्ञान' };
-        const newTest = {
-          id: 'custom-' + Date.now(),
-          num: TESTS_DATA.length + 1,
-          order: TESTS_DATA.length + 1,
-          category: cat,
-          subject: subj,
-          subjectHi: subjMap[subj] || subj,
-          titleHi: title,
-          titleEn: title,
-          timeSec: mins * 60,
-          questions: pendingImportedQuestions.length ? pendingImportedQuestions.slice() : []
-        };
-        pendingImportedQuestions = [];
-        const fileInp = document.getElementById('admNewTestHtmlFile');
-        if (fileInp) fileInp.value = '';
-        document.getElementById('admNewTestHtmlStatus')?.classList.add('hidden');
-        TESTS_DATA.unshift(newTest);
-        try {
-          const customTests = JSON.parse(localStorage.getItem('rp_custom_tests_v1') || '[]');
-          customTests.unshift(newTest);
-          localStorage.setItem('rp_custom_tests_v1', JSON.stringify(customTests));
-          if (window.rpSyncCustomTestsToCloud) window.rpSyncCustomTestsToCloud(customTests);
-        } catch (e) {}
-        document.getElementById('admNewTestTitle').value = '';
-        document.getElementById('admNewTestBox')?.classList.add('hidden');
-        initQManagerTab();
-        const sel = document.getElementById('admQmTestSelect');
-        if (sel) sel.value = newTest.id;
-        renderQmQuestions();
-        if (window.renderHome) window.renderHome();
-      });
-
       // Load custom tests from localStorage on startup
       try {
         const savedCustomTests = JSON.parse(localStorage.getItem('rp_custom_tests_v1') || '[]');
@@ -6361,7 +5995,6 @@
         refreshMetaUI: function() {
           renderHomeNotice();
           renderAdminReports();
-          renderMappingList();
         },
         refreshMediaUI: async function() {
           await loadAndRenderHtmlSections();
