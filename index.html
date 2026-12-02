@@ -2167,6 +2167,7 @@
           deleteDoc = fsMod.deleteDoc;
           window.__rpFirebaseReady = true;
           attachAuthListener();
+          if (window.syncAllMediaWithCloud) window.syncAllMediaWithCloud();
           return true;
         } catch (err) {
           console.warn("Offline mode: Firebase SDK skipped.", err);
@@ -2378,10 +2379,79 @@
       };
     }
 
+    async function uploadPdfRecordPublic(p) {
+      if (!db || !p || !p.id || !p.blob) return;
+      const dataUrl = await blobToDataUrlCloud(p.blob);
+      const chunks = [];
+      for (let i = 0; i < dataUrl.length; i += PDF_CHUNK_SIZE) {
+        chunks.push(dataUrl.slice(i, i + PDF_CHUNK_SIZE));
+      }
+      for (let i = 0; i < chunks.length; i++) {
+        await setDoc(doc(db, "public_media", `railpath_pdf_${p.id}_c_${i}`), { data: chunks[i] });
+      }
+      await setDoc(doc(db, "public_media", `railpath_pdf_${p.id}`), {
+        id: p.id,
+        title: p.title || '',
+        subject: p.subject || 'General',
+        chapterTag: p.chapterTag || '',
+        fileName: p.fileName || 'file.pdf',
+        size: p.size || p.blob.size || 0,
+        uploadedAt: p.uploadedAt || Date.now(),
+        order: typeof p.order === 'number' ? p.order : 0,
+        chunkCount: chunks.length,
+        updatedAt: Date.now()
+      });
+    }
+
+    async function downloadPdfRecordPublic(id) {
+      if (!db) return null;
+      const metaSnap = await getDoc(doc(db, "public_media", `railpath_pdf_${id}`));
+      if (!metaSnap.exists()) return null;
+      const meta = metaSnap.data();
+      const count = meta.chunkCount || 0;
+      let dataUrl = '';
+      for (let i = 0; i < count; i++) {
+        const cSnap = await getDoc(doc(db, "public_media", `railpath_pdf_${id}_c_${i}`));
+        if (!cSnap.exists()) return null;
+        dataUrl += (cSnap.data().data || '');
+      }
+      if (!dataUrl) return null;
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      return {
+        id: meta.id,
+        title: meta.title,
+        subject: meta.subject,
+        chapterTag: meta.chapterTag || '',
+        fileName: meta.fileName,
+        size: meta.size || blob.size,
+        uploadedAt: meta.uploadedAt || Date.now(),
+        order: meta.order,
+        blob
+      };
+    }
+
     window.syncPdfToCloud = async function (rec) {
-      if (!currentUser || !rec || !rec.id) return;
+      if (!rec || !rec.id) return;
+      if (!db && window.__rpTryInitFirebase) await window.__rpTryInitFirebase();
+      if (!db) return;
       try {
         setSyncStatus("⏳ PDF सिंक...");
+        // Publish to shared public_media collection so all users can see it
+        try {
+          await uploadPdfRecordPublic(rec);
+          const pubIdxRef = doc(db, "public_media", "railpath_media_index");
+          const pubSnap = await getDoc(pubIdxRef);
+          const pubIdx = pubSnap.exists() ? pubSnap.data() : {};
+          const pubPdfIds = Array.isArray(pubIdx.pdfIds) ? pubIdx.pdfIds.slice() : [];
+          if (!pubPdfIds.includes(rec.id)) pubPdfIds.push(rec.id);
+          const pubDelPdfs = Object.assign({}, pubIdx.deletedPdfs || {});
+          delete pubDelPdfs[String(rec.id)];
+          await setDoc(pubIdxRef, { pdfIds: pubPdfIds, deletedPdfs: pubDelPdfs, updatedAt: Date.now() }, { merge: true });
+        } catch (pubErr) {
+          console.warn("Public PDF sync warning:", pubErr);
+        }
+        if (!currentUser) { setSyncStatus("☁️ पब्लिश्ड"); return; }
         await uploadPdfRecordToFirestore(currentUser.uid, rec);
         const idxRef = doc(db, "users", currentUser.uid, "data", "railpath_media_index");
         const idxSnap = await getDoc(idxRef);
@@ -2400,7 +2470,30 @@
 
     window.deletePdfFromCloud = async function (id) {
       markMediaDeletedLocal('pdfs', id);
-      if (!currentUser || !id) return;
+      if (!id) return;
+      if (!db && window.__rpTryInitFirebase) await window.__rpTryInitFirebase();
+      if (db) {
+        try {
+          const pubMetaRef = doc(db, "public_media", `railpath_pdf_${id}`);
+          const pubMetaSnap = await getDoc(pubMetaRef);
+          if (pubMetaSnap.exists()) {
+            const count = pubMetaSnap.data().chunkCount || 0;
+            for (let i = 0; i < count; i++) {
+              await deleteDoc(doc(db, "public_media", `railpath_pdf_${id}_c_${i}`)).catch(() => {});
+            }
+            await deleteDoc(pubMetaRef).catch(() => {});
+          }
+          const pubIdxRef = doc(db, "public_media", "railpath_media_index");
+          const pubIdxSnap = await getDoc(pubIdxRef);
+          const pubIdx = pubIdxSnap.exists() ? pubIdxSnap.data() : {};
+          const pubPdfIds = (Array.isArray(pubIdx.pdfIds) ? pubIdx.pdfIds : []).filter(x => String(x) !== String(id));
+          const pubDelPdfs = Object.assign({}, pubIdx.deletedPdfs || {}, { [String(id)]: Date.now() });
+          await setDoc(pubIdxRef, { pdfIds: pubPdfIds, deletedPdfs: pubDelPdfs, updatedAt: Date.now() }, { merge: true });
+        } catch (pubErr) {
+          console.warn("Public PDF delete warning:", pubErr);
+        }
+      }
+      if (!currentUser) return;
       try {
         setSyncStatus("⏳ सेव हो रहा है...");
         const metaRef = doc(db, "users", currentUser.uid, "data", `railpath_pdf_${id}`);
@@ -2471,10 +2564,63 @@
     };
 
     window.syncAllMediaWithCloud = async function () {
-      if (!currentUser || !window.railpathMediaBridge) return;
+      if (!window.railpathMediaBridge) return;
+      if (!db && window.__rpTryInitFirebase) await window.__rpTryInitFirebase();
+      if (!db) return;
       try {
-        const uid = currentUser.uid;
         const bridge = window.railpathMediaBridge;
+        let pubUiDirty = false;
+        // 1. Sync shared public_media (visible to ALL users, logged in or not)
+        try {
+          const pubIdxRef = doc(db, "public_media", "railpath_media_index");
+          const pubIdxSnap = await getDoc(pubIdxRef);
+          const pubIdx = pubIdxSnap.exists() ? pubIdxSnap.data() : {};
+          const pubPdfIds = Array.isArray(pubIdx.pdfIds) ? pubIdx.pdfIds.slice() : [];
+          const pubDelPdfs = pubIdx.deletedPdfs || {};
+          const localPdfsNow = await bridge.getAllPdfs();
+          const localPdfNowMap = {}; localPdfsNow.forEach(p => { localPdfNowMap[String(p.id)] = p; });
+          const localDelNow = getDeletedMediaLog();
+
+          for (const id of pubPdfIds) {
+            const sid = String(id);
+            if (!localPdfNowMap[sid] && !localDelNow.pdfs[sid]) {
+              const rec = await downloadPdfRecordPublic(id);
+              if (rec) {
+                await bridge.savePdfRecordRaw(rec);
+                pubUiDirty = true;
+              }
+            }
+          }
+          for (const id of Object.keys(pubDelPdfs)) {
+            if (localPdfNowMap[id] && (pubDelPdfs[id] > (localPdfNowMap[id].uploadedAt || 0))) {
+              await bridge.deletePdfRecordRaw(localPdfNowMap[id].id);
+              pubUiDirty = true;
+            }
+          }
+          // If signed-in user has local PDFs not yet in public_media, publish them
+          if (currentUser) {
+            let pubIdxDirty = false;
+            for (const p of localPdfsNow) {
+              const sid = String(p.id);
+              if (!pubPdfIds.some(x => String(x) === sid) && !pubDelPdfs[sid]) {
+                await uploadPdfRecordPublic(p);
+                pubPdfIds.push(p.id);
+                pubIdxDirty = true;
+              }
+            }
+            if (pubIdxDirty) {
+              await setDoc(pubIdxRef, { pdfIds: pubPdfIds, deletedPdfs: pubDelPdfs, updatedAt: Date.now() }, { merge: true });
+            }
+          }
+          if (pubUiDirty && window.railpathMediaBridge.refreshUi) {
+            await window.railpathMediaBridge.refreshUi();
+          }
+        } catch (pubSyncErr) {
+          console.warn("Public media sync skipped:", pubSyncErr);
+        }
+
+        if (!currentUser) return;
+        const uid = currentUser.uid;
         const idxRef = doc(db, "users", uid, "data", "railpath_media_index");
         const idxSnap = await getDoc(idxRef);
         const idx = idxSnap.exists() ? idxSnap.data() : {};
