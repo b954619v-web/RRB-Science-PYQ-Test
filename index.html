@@ -1236,23 +1236,44 @@
     };
     window.rpApplyQuestionEdits = function(editsMap) {
       if (!editsMap || typeof editsMap !== 'object' || typeof TESTS_DATA === 'undefined') return;
-      Object.keys(editsMap).forEach((key) => {
-        const parts = key.split('::');
-        if (parts.length !== 2) return;
-        const tid = parts[0], qi = parseInt(parts[1], 10);
-        const t = TESTS_DATA.find(x => x.id === tid);
-        if (!t) return;
-        t.questions = t.questions || [];
-        const ed = editsMap[key];
-        if (!t.questions[qi] && ed.isNew) {
-          while (t.questions.length <= qi) t.questions.push({ q: '', o: ['', '', '', ''], a: 0, s: '', si: [] });
+      TESTS_DATA.forEach((t) => {
+        if (!t._origQuestions) {
+          t._origQuestions = (t.questions || []).map((q, idx) => Object.assign({}, q, { _origIdx: idx }));
         }
-        if (!t.questions[qi]) return;
-        const q = t.questions[qi];
-        if (typeof ed.q === 'string') q.q = ed.q;
-        if (Array.isArray(ed.o) && ed.o.length) q.o = ed.o;
-        if (typeof ed.a === 'number') q.a = ed.a;
-        if (typeof ed.s === 'string') q.s = ed.s;
+        const baseList = t._origQuestions.map(q => Object.assign({}, q));
+        const newExtras = [];
+        Object.keys(editsMap).forEach((key) => {
+          const parts = key.split('::');
+          if (parts.length !== 2 || parts[0] !== t.id) return;
+          const qi = parseInt(parts[1], 10);
+          const ed = editsMap[key];
+          if (!ed || typeof ed !== 'object') return;
+          if (qi >= 0 && qi < baseList.length) {
+            if (ed.deleted) {
+              baseList[qi]._rpDeleted = true;
+            } else {
+              if (typeof ed.q === 'string') baseList[qi].q = ed.q;
+              if (Array.isArray(ed.o) && ed.o.length) baseList[qi].o = ed.o.slice();
+              if (typeof ed.a === 'number') baseList[qi].a = ed.a;
+              if (typeof ed.s === 'string') baseList[qi].s = ed.s;
+            }
+          } else if (ed.isNew && !ed.deleted && qi >= baseList.length) {
+            newExtras.push({
+              idx: qi,
+              qObj: {
+                q: typeof ed.q === 'string' ? ed.q : '',
+                o: Array.isArray(ed.o) && ed.o.length ? ed.o.slice() : ['', '', '', ''],
+                a: typeof ed.a === 'number' ? ed.a : 0,
+                s: typeof ed.s === 'string' ? ed.s : '',
+                si: [],
+                m: 'Admin Added',
+                _origIdx: qi
+              }
+            });
+          }
+        });
+        newExtras.sort((a, b) => a.idx - b.idx);
+        t.questions = baseList.filter(q => !q._rpDeleted).concat(newExtras.map(x => x.qObj));
       });
     };
     try {
@@ -1430,13 +1451,45 @@
         return true;
       });
 
+      const catHtmlSecs = (typeof window.rpGetHtmlSectionsForCategory === 'function'
+        ? window.rpGetHtmlSectionsForCategory(state.categoryFilter)
+        : []).filter(sec => {
+          if (!q) return true;
+          const hHay = `${sec.title || ''} ${sec.subtitle || sec.sub || ''} ${sec.fileName || ''}`.toLowerCase();
+          return hHay.includes(q);
+        });
+
       const grid = document.getElementById('chaptersGrid');
-      if (filtered.length === 0) {
+      if (filtered.length === 0 && catHtmlSecs.length === 0) {
         grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-500 bg-white rounded-2xl border border-slate-200">कोई अध्याय नहीं मिला।</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(t => {
+      const htmlCardsMarkup = catHtmlSecs.map(sec => {
+        const sTitle = String(sec.title || 'HTML').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const sSub = String(sec.subtitle || sec.sub || sec.fileName || 'HTML सेक्शन खोलें').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const sIcon = String(sec.icon || '🌐').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const sId = String(sec.id || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        return `
+          <div class="bg-indigo-50/60 rounded-2xl border border-indigo-200 p-5 shadow-xs hover:shadow-md hover:border-indigo-400 transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700">HTML</span>
+                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white tracking-wide shrink-0">NEW</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base leading-snug">${sIcon} ${sTitle}</h3>
+              <p class="text-xs text-slate-600 mt-1">${sSub}</p>
+            </div>
+            <div class="mt-4">
+              <button type="button" data-open-cat-html="${sId}" class="open-cat-html-btn w-full py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+                खोलें →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = htmlCardsMarkup + filtered.map(t => {
         const prog = state.progress[t.id];
         const mins = Math.round(t.timeSec / 60);
         const theme = getSubjTheme(t.subject);
@@ -1501,6 +1554,12 @@
         btn.addEventListener('click', () => {
           const test = TESTS_DATA.find(x => x.id === btn.dataset.resultId);
           if (test) viewSavedResult(test);
+        });
+      });
+
+      grid.querySelectorAll('.open-cat-html-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (window.rpOpenHtmlSectionById) window.rpOpenHtmlSectionById(btn.dataset.openCatHtml);
         });
       });
 
@@ -2454,7 +2513,24 @@
     const PDF_CHUNK_SIZE = 650000;
 
     async function uploadPdfRecordToFirestore(uid, p) {
-      if (!p || !p.id || !p.blob) return;
+      if (!p || !p.id || (!p.blob && !p.url)) return;
+      if (p.isLink && p.url) {
+        await setDoc(doc(db, "users", uid, "data", `railpath_pdf_${p.id}`), {
+          id: p.id,
+          title: p.title || '',
+          subject: p.subject || 'General',
+          chapterTag: p.chapterTag || '',
+          fileName: p.fileName || 'PDF Link',
+          size: 0,
+          url: p.url,
+          isLink: true,
+          uploadedAt: p.uploadedAt || Date.now(),
+          order: typeof p.order === 'number' ? p.order : 0,
+          chunkCount: 0,
+          updatedAt: Date.now()
+        });
+        return;
+      }
       const dataUrl = await blobToDataUrlCloud(p.blob);
       const chunks = [];
       for (let i = 0; i < dataUrl.length; i += PDF_CHUNK_SIZE) {
@@ -2481,6 +2557,20 @@
       const metaSnap = await getDoc(doc(db, "users", uid, "data", `railpath_pdf_${id}`));
       if (!metaSnap.exists()) return null;
       const meta = metaSnap.data();
+      if (meta.isLink && meta.url) {
+        return {
+          id: meta.id,
+          title: meta.title,
+          subject: meta.subject,
+          chapterTag: meta.chapterTag || '',
+          fileName: meta.fileName || 'PDF Link',
+          size: 0,
+          url: meta.url,
+          isLink: true,
+          uploadedAt: meta.uploadedAt || Date.now(),
+          order: meta.order
+        };
+      }
       const count = meta.chunkCount || 0;
       let dataUrl = '';
       for (let i = 0; i < count; i++) {
@@ -2505,7 +2595,24 @@
     }
 
     async function uploadPdfRecordPublic(p) {
-      if (!db || !p || !p.id || !p.blob) return;
+      if (!db || !p || !p.id || (!p.blob && !p.url)) return;
+      if (p.isLink && p.url) {
+        await setDoc(doc(db, "public_media", `railpath_pdf_${p.id}`), {
+          id: p.id,
+          title: p.title || '',
+          subject: p.subject || 'General',
+          chapterTag: p.chapterTag || '',
+          fileName: p.fileName || 'PDF Link',
+          size: 0,
+          url: p.url,
+          isLink: true,
+          uploadedAt: p.uploadedAt || Date.now(),
+          order: typeof p.order === 'number' ? p.order : 0,
+          chunkCount: 0,
+          updatedAt: Date.now()
+        });
+        return;
+      }
       const dataUrl = await blobToDataUrlCloud(p.blob);
       const chunks = [];
       for (let i = 0; i < dataUrl.length; i += PDF_CHUNK_SIZE) {
@@ -2533,6 +2640,20 @@
       const metaSnap = await getDoc(doc(db, "public_media", `railpath_pdf_${id}`));
       if (!metaSnap.exists()) return null;
       const meta = metaSnap.data();
+      if (meta.isLink && meta.url) {
+        return {
+          id: meta.id,
+          title: meta.title,
+          subject: meta.subject,
+          chapterTag: meta.chapterTag || '',
+          fileName: meta.fileName || 'PDF Link',
+          size: 0,
+          url: meta.url,
+          isLink: true,
+          uploadedAt: meta.uploadedAt || Date.now(),
+          order: meta.order
+        };
+      }
       const count = meta.chunkCount || 0;
       let dataUrl = '';
       for (let i = 0; i < count; i++) {
@@ -2679,9 +2800,14 @@
           await setDoc(doc(db, "public_media", `railpath_html_${rec.id}`), {
             id: rec.id,
             title: rec.title || '',
-            sub: rec.sub || '',
+            subtitle: rec.subtitle || rec.sub || '',
+            sub: rec.subtitle || rec.sub || '',
             icon: rec.icon || '🌐',
-            html: rec.html || '',
+            fileName: rec.fileName || '',
+            size: rec.size || 0,
+            targetCategory: rec.targetCategory || 'new',
+            htmlContent: rec.htmlContent || rec.html || '',
+            html: rec.htmlContent || rec.html || '',
             createdAt: rec.createdAt || Date.now(),
             updatedAt: Date.now()
           });
@@ -2698,7 +2824,12 @@
         await setDoc(doc(db, "users", currentUser.uid, "data", `railpath_html_${rec.id}`), {
           id: rec.id,
           title: rec.title || '',
-          html: rec.html || '',
+          subtitle: rec.subtitle || rec.sub || '',
+          icon: rec.icon || '🌐',
+          fileName: rec.fileName || '',
+          size: rec.size || 0,
+          targetCategory: rec.targetCategory || 'new',
+          htmlContent: rec.htmlContent || rec.html || '',
           createdAt: rec.createdAt || Date.now(),
           updatedAt: Date.now()
         });
@@ -2802,7 +2933,9 @@
               const sid = String(h.id);
               if (!pubHtmlIds.some(x => String(x) === sid) && !pubDelHtmls[sid]) {
                 await setDoc(doc(db, "public_media", `railpath_html_${h.id}`), {
-                  id: h.id, title: h.title || '', sub: h.sub || '', icon: h.icon || '🌐', html: h.html || '',
+                  id: h.id, title: h.title || '', subtitle: h.subtitle || h.sub || '', sub: h.subtitle || h.sub || '',
+                  icon: h.icon || '🌐', fileName: h.fileName || '', size: h.size || 0, targetCategory: h.targetCategory || 'new',
+                  htmlContent: h.htmlContent || h.html || '', html: h.htmlContent || h.html || '',
                   createdAt: h.createdAt || Date.now(), updatedAt: Date.now()
                 });
                 pubHtmlIds.push(h.id);
@@ -2865,7 +2998,17 @@
               const hSnap = await getDoc(doc(db, "public_media", `railpath_html_${id}`));
               if (hSnap.exists()) {
                 const hd = hSnap.data();
-                await bridge.saveHtmlSectionRaw({ id: hd.id, title: hd.title || '', sub: hd.sub || '', icon: hd.icon || '🌐', html: hd.html || '', createdAt: hd.createdAt || Date.now() });
+                await bridge.saveHtmlSectionRaw({
+                  id: hd.id,
+                  title: hd.title || '',
+                  subtitle: hd.subtitle || hd.sub || '',
+                  icon: hd.icon || '🌐',
+                  fileName: hd.fileName || '',
+                  size: hd.size || 0,
+                  targetCategory: hd.targetCategory || 'new',
+                  htmlContent: hd.htmlContent || hd.html || '',
+                  createdAt: hd.createdAt || Date.now()
+                });
                 pubUiDirty = true;
               }
             }
@@ -3814,11 +3957,14 @@
           </select>
           <input id="pdfChapterTagInput" type="text" placeholder="चैप्टर टैग (वैकल्पिक)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
         </div>
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="flex-1 text-xs sm:text-sm text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer" />
-          <button id="pdfUploadSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer transition shrink-0">
-            📤 अपलोड करें
-          </button>
+        <div class="space-y-2">
+          <input id="pdfUrlInput" type="url" placeholder="🔗 PDF लिंक (URL) पेस्ट करें (Google Drive / Direct PDF Link) — या नीचे फ़ाइल चुनें" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+            <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" class="flex-1 text-xs sm:text-sm text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 cursor-pointer" />
+            <button id="pdfUploadSubmitBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer transition shrink-0">
+              📤 अपलोड / लिंक जोड़ें
+            </button>
+          </div>
         </div>
         <p id="pdfUploadStatus" class="hidden text-xs font-semibold"></p>
       </div>
@@ -3864,6 +4010,7 @@
       <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-slate-200">
         <h3 id="pdfViewerTitle" class="font-bold text-slate-900 text-sm truncate">PDF देखें</h3>
         <div class="flex items-center gap-2 shrink-0">
+          <a id="pdfViewerOpenTabLink" href="#" target="_blank" rel="noopener" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🔗 लिंक खोलें</a>
           <a id="pdfViewerDownloadLink" href="#" download="document.pdf" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">⬇️ डाउनलोड</a>
           <button id="pdfViewerCloseBtn" type="button" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">✕ बंद करें</button>
         </div>
@@ -3895,6 +4042,7 @@
           <option value="GK / Other">GK / अन्य</option>
         </select>
         <input id="pdfEditChapterInput" type="text" placeholder="चैप्टर टैग (वैकल्पिक)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <input id="pdfEditUrlInput" type="url" placeholder="PDF लिंक (URL)" class="hidden w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
       </div>
       <div class="flex justify-end gap-2 pt-1">
         <button id="pdfEditCancelBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">रद्द करें</button>
@@ -3972,18 +4120,24 @@
       <section id="adminTabHtml" class="space-y-3">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="font-bold text-slate-900 text-sm">🌐 HTML फ़ाइल अपलोड करें (Row 3 में नया सेक्शन जोड़ें)</h3>
+            <h3 class="font-bold text-slate-900 text-sm">🌐 HTML फ़ाइल अपलोड करें</h3>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">NEW</span>
           </div>
-          <p class="text-xs text-slate-500">कोई भी standalone HTML फ़ाइल अपलोड करें — वह होम स्क्रीन की तीसरी लाइन (Row 3) में "NEW" बैज के साथ जुड़ जाएगी।</p>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <p class="text-xs text-slate-500">कोई भी standalone HTML फ़ाइल अपलोड करें और चुनें कि उसे कहाँ दिखाना है (New / Science Magnet Test / PYQ / Class Notes)।</p>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <input id="admHtmlTitle" type="text" placeholder="सेक्शन का नाम (डिफ़ॉल्ट: NEW)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
             <input id="admHtmlSub" type="text" placeholder="छोटा विवरण (जैसे: प्रैक्टिस / नोट्स)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
             <input id="admHtmlIcon" type="text" maxlength="4" value="🌐" placeholder="आइकन (🌐)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
+            <select id="admHtmlTargetSelect" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-medium text-slate-800 cursor-pointer">
+              <option value="new">🆕 Home Row 3 (New Section)</option>
+              <option value="sm">🧪 Science Magnet Test</option>
+              <option value="pyq">📚 PYQ (2025–26)</option>
+              <option value="notes">📖 Class Notes Test</option>
+            </select>
           </div>
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <input id="admHtmlFileInput" type="file" accept=".html,.htm,text/html" class="flex-1 text-xs sm:text-sm text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
-            <button id="admHtmlUploadBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">➕ 3rd Line में जोड़ें</button>
+            <button id="admHtmlUploadBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">➕ HTML सेक्शन जोड़ें</button>
           </div>
           <p id="admHtmlStatus" class="hidden text-xs font-semibold"></p>
         </div>
@@ -4996,6 +5150,8 @@
       const titleInput = document.getElementById('pdfTitleInput');
       const uploadSubjSel = document.getElementById('pdfUploadSubjSelect');
       const chapterTagInput = document.getElementById('pdfChapterTagInput');
+      const ADMIN_UNLOCKED_KEY = 'railpath_admin_unlocked_v1';
+      const urlInput = document.getElementById('pdfUrlInput');
       const fileInput = document.getElementById('pdfFileInput');
       const uploadBtn = document.getElementById('pdfUploadSubmitBtn');
       const uploadStatus = document.getElementById('pdfUploadStatus');
@@ -5017,6 +5173,7 @@
       const editTitleInp = document.getElementById('pdfEditTitleInput');
       const editSubjSel = document.getElementById('pdfEditSubjSelect');
       const editChapterInp = document.getElementById('pdfEditChapterInput');
+      const editUrlInp = document.getElementById('pdfEditUrlInput');
 
       const deleteModal = document.getElementById('pdfDeleteModal');
       const deleteMsg = document.getElementById('pdfDeleteMsg');
@@ -5026,8 +5183,10 @@
       const viewerTitle = document.getElementById('pdfViewerTitle');
       const viewerFrame = document.getElementById('pdfViewerFrame');
       const viewerDlLink = document.getElementById('pdfViewerDownloadLink');
+      const viewerOpenTabLink = document.getElementById('pdfViewerOpenTabLink');
 
       let isAdminUnlocked = false;
+      try { isAdminUnlocked = localStorage.getItem(ADMIN_UNLOCKED_KEY) === '1'; } catch (e) {}
       let pinModalMode = 'unlock'; // 'unlock' | 'change'
       let afterUnlockAction = null;
       let pendingDeleteId = null;
@@ -5193,12 +5352,13 @@
             <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50/80 transition" data-pdf-id="${escHtml(item.id)}">
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-base">📄</span>
+                  <span class="text-base">${item.isLink ? '🔗' : '📄'}</span>
                   <span class="font-bold text-slate-900 text-sm truncate">${escHtml(item.title)}</span>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">${escHtml(item.subject)}</span>
+                  ${item.isLink ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">लिंक</span>` : ''}
                   ${item.chapterTag ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">${escHtml(item.chapterTag)}</span>` : ''}
                 </div>
-                <div class="text-[11px] text-slate-500 mt-0.5 truncate">${escHtml(item.fileName)} • ${formatSize(item.size)}${dt ? ' • ' + dt : ''}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 truncate">${item.isLink ? 'PDF लिंक (ऑनलाइन)' : `${escHtml(item.fileName)} • ${formatSize(item.size)}`}${dt ? ' • ' + dt : ''}</div>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap shrink-0">
                 <button type="button" data-pdf-action="view" class="px-2.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold cursor-pointer">👁️ देखें</button>
@@ -5250,8 +5410,11 @@
       }
 
       adminToggleBtn?.addEventListener('click', () => {
-        if (isAdminUnlocked) { isAdminUnlocked = false; updateAdminUI(); }
-        else { openPinModal('unlock'); }
+        if (isAdminUnlocked) {
+          isAdminUnlocked = false;
+          try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); } catch (e) {}
+          updateAdminUI();
+        } else { openPinModal('unlock'); }
       });
       changePinBtn?.addEventListener('click', () => { if (isAdminUnlocked) openPinModal('change'); });
       openAdminFromPdfBtn?.addEventListener('click', () => { if (window.openAdminPanel) window.openAdminPanel(); });
@@ -5280,32 +5443,62 @@
         } else {
           const cb = afterUnlockAction;
           isAdminUnlocked = true;
+          try { localStorage.setItem(ADMIN_UNLOCKED_KEY, '1'); } catch (e) {}
           closePinModal();
           updateAdminUI();
           if (typeof cb === 'function') cb();
         }
       });
 
+      function resolvePdfLinkUrls(rawUrl) {
+        const u = String(rawUrl || '').trim();
+        const driveMatch = u.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i) || u.match(/[?&]id=([^&#]+)/i);
+        if (driveMatch && /drive\.google\.com/i.test(u)) {
+          const fid = driveMatch[1];
+          return {
+            viewUrl: `https://drive.google.com/file/d/${fid}/preview`,
+            downloadUrl: `https://drive.google.com/uc?export=download&id=${fid}`,
+            rawUrl: u
+          };
+        }
+        return { viewUrl: u, downloadUrl: u, rawUrl: u };
+      }
+
       uploadBtn?.addEventListener('click', async () => {
         if (!isAdminUnlocked) { openPinModal('unlock'); return; }
         const file = fileInput?.files?.[0];
-        if (!file) { showStatus('कृपया पहले एक PDF फ़ाइल चुनें।', true); return; }
-        if (file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        const pdfUrl = (urlInput?.value || '').trim();
+        if (!file && !pdfUrl) { showStatus('कृपया PDF फ़ाइल चुनें या PDF लिंक (URL) दर्ज करें।', true); return; }
+        if (pdfUrl && !file && !/^https?:\/\//i.test(pdfUrl)) {
+          showStatus('कृपया सही http:// या https:// PDF लिंक दर्ज करें।', true); return;
+        }
+        if (file && file.type && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
           showStatus('कृपया केवल PDF (.pdf) फ़ाइल ही चुनें।', true); return;
         }
-        const title = (titleInput?.value || '').trim() || file.name.replace(/\.pdf$/i, '');
         const subject = uploadSubjSel?.value || 'Physics';
         const chapterTag = (chapterTagInput?.value || '').trim();
         try {
           const minOrder = allPdfsCache.reduce((m, x) => typeof x.order === 'number' ? Math.min(m, x.order) : m, 0);
-          await savePdfRecord({
-            id: 'pdf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-            title, subject, chapterTag, fileName: file.name, size: file.size,
-            uploadedAt: Date.now(), order: minOrder - 1, blob: file
-          });
+          if (file) {
+            const title = (titleInput?.value || '').trim() || file.name.replace(/\.pdf$/i, '');
+            await savePdfRecord({
+              id: 'pdf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              title, subject, chapterTag, fileName: file.name, size: file.size,
+              uploadedAt: Date.now(), order: minOrder - 1, blob: file
+            });
+          } else {
+            const title = (titleInput?.value || '').trim() || 'PDF Link';
+            await savePdfRecord({
+              id: 'pdf-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+              title, subject, chapterTag, fileName: 'PDF Link', size: 0,
+              url: pdfUrl, isLink: true,
+              uploadedAt: Date.now(), order: minOrder - 1
+            });
+          }
           titleInput.value = ''; chapterTagInput.value = ''; fileInput.value = '';
+          if (urlInput) urlInput.value = '';
           await loadAndRenderPdfs();
-          showStatus('✅ PDF सफलतापूर्वक अपलोड हो गया!', false);
+          showStatus('✅ PDF सफलतापूर्वक सेव और पब्लिश हो गया!', false);
         } catch (err) {
           showStatus('अपलोड करने में त्रुटि हुई: ' + (err?.message || 'Storage error'), true);
         }
@@ -5365,27 +5558,60 @@
 
         const action = btn.getAttribute('data-pdf-action');
         if (action === 'view') {
-          if (activeViewerUrl) URL.revokeObjectURL(activeViewerUrl);
-          const stamped = await stampQrOnPdfBlob(item.blob);
-          activeViewerUrl = URL.createObjectURL(stamped);
+          if (activeViewerUrl) { URL.revokeObjectURL(activeViewerUrl); activeViewerUrl = null; }
           viewerTitle.textContent = item.title;
-          viewerFrame.src = activeViewerUrl;
-          viewerDlLink.href = activeViewerUrl;
-          viewerDlLink.download = item.fileName || (item.title + '.pdf');
+          if (item.isLink && item.url) {
+            const urls = resolvePdfLinkUrls(item.url);
+            viewerFrame.src = urls.viewUrl;
+            viewerDlLink.href = urls.downloadUrl;
+            viewerDlLink.setAttribute('target', '_blank');
+            viewerDlLink.setAttribute('rel', 'noopener');
+            viewerDlLink.removeAttribute('download');
+            if (viewerOpenTabLink) {
+              viewerOpenTabLink.href = urls.rawUrl;
+              viewerOpenTabLink.classList.remove('hidden');
+            }
+          } else {
+            const stamped = await stampQrOnPdfBlob(item.blob);
+            activeViewerUrl = URL.createObjectURL(stamped);
+            viewerFrame.src = activeViewerUrl;
+            viewerDlLink.href = activeViewerUrl;
+            viewerDlLink.removeAttribute('target');
+            viewerDlLink.download = item.fileName || (item.title + '.pdf');
+            viewerOpenTabLink?.classList.add('hidden');
+          }
           viewerModal.classList.remove('hidden');
         } else if (action === 'download') {
-          const stamped = await stampQrOnPdfBlob(item.blob);
-          const url = URL.createObjectURL(stamped);
-          const a = document.createElement('a');
-          a.href = url; a.download = item.fileName || (item.title + '.pdf');
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          if (item.isLink && item.url) {
+            const urls = resolvePdfLinkUrls(item.url);
+            const a = document.createElement('a');
+            a.href = urls.downloadUrl;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            document.body.appendChild(a); a.click(); a.remove();
+          } else {
+            const stamped = await stampQrOnPdfBlob(item.blob);
+            const url = URL.createObjectURL(stamped);
+            const a = document.createElement('a');
+            a.href = url; a.download = item.fileName || (item.title + '.pdf');
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+          }
         } else if (action === 'edit') {
           if (!isAdminUnlocked) { openPinModal('unlock'); return; }
           pendingEditId = item.id;
           editTitleInp.value = item.title || '';
           editSubjSel.value = item.subject || 'Physics';
           editChapterInp.value = item.chapterTag || '';
+          if (editUrlInp) {
+            if (item.isLink) {
+              editUrlInp.value = item.url || '';
+              editUrlInp.classList.remove('hidden');
+            } else {
+              editUrlInp.value = '';
+              editUrlInp.classList.add('hidden');
+            }
+          }
           editModal.classList.remove('hidden');
         } else if (action === 'up' || action === 'down') {
           if (!isAdminUnlocked) { openPinModal('unlock'); return; }
@@ -5416,6 +5642,9 @@
         item.title = (editTitleInp.value || '').trim() || item.title;
         item.subject = editSubjSel.value || item.subject;
         item.chapterTag = (editChapterInp.value || '').trim();
+        if (item.isLink && editUrlInp && (editUrlInp.value || '').trim()) {
+          item.url = editUrlInp.value.trim();
+        }
         await savePdfRecord(item);
         editModal?.classList.add('hidden');
         pendingEditId = null;
@@ -5450,12 +5679,19 @@
       function openHtmlSectionViewer(sec) {
         if (!sec || !htmlViewerModal) return;
         if (activeHtmlBlobUrl) URL.revokeObjectURL(activeHtmlBlobUrl);
-        const blob = new Blob([sec.htmlContent || ''], { type: 'text/html' });
+        const blob = new Blob([sec.htmlContent || sec.html || ''], { type: 'text/html' });
         activeHtmlBlobUrl = URL.createObjectURL(blob);
         htmlViewerTitle.textContent = sec.title || 'NEW';
         htmlSectionFrame.src = activeHtmlBlobUrl;
         htmlViewerModal.classList.remove('hidden');
       }
+      window.rpOpenHtmlSectionById = function(id) {
+        const sec = htmlSectionsCache.find(x => String(x.id) === String(id));
+        if (sec) openHtmlSectionViewer(sec);
+      };
+      window.rpGetHtmlSectionsForCategory = function(cat) {
+        return htmlSectionsCache.filter(x => x.targetCategory === cat);
+      };
 
       document.getElementById('htmlViewerCloseBtn')?.addEventListener('click', () => {
         htmlViewerModal?.classList.add('hidden');
@@ -5468,7 +5704,8 @@
         if (!grid) return;
         grid.querySelectorAll('[data-dynamic-html-sec]').forEach(el => el.remove());
 
-        const totalCards = htmlSectionsCache.length;
+        const row3Secs = htmlSectionsCache.filter(s => !s.targetCategory || s.targetCategory === 'new');
+        const totalCards = row3Secs.length;
         if (totalCards === 0) {
           grid.className = 'hidden';
           return;
@@ -5482,7 +5719,7 @@
           grid.className = 'pt-1 grid grid-cols-1 gap-3';
         }
 
-        htmlSectionsCache.forEach(sec => {
+        row3Secs.forEach(sec => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.setAttribute('data-dynamic-html-sec', sec.id);
@@ -5507,6 +5744,7 @@
         try { htmlSectionsCache = await getAllHtmlSections(); } catch (e) { htmlSectionsCache = []; }
         renderHomeRow3HtmlSections();
         renderAdminHtmlList();
+        if (typeof window.renderHome === 'function') window.renderHome();
       }
 
       /* ---------- 2. Home Notice Banner ---------- */
@@ -5585,6 +5823,7 @@
       const admHtmlTitle = document.getElementById('admHtmlTitle');
       const admHtmlSub = document.getElementById('admHtmlSub');
       const admHtmlIcon = document.getElementById('admHtmlIcon');
+      const admHtmlTargetSelect = document.getElementById('admHtmlTargetSelect');
       const admHtmlFile = document.getElementById('admHtmlFileInput');
       const admHtmlStatus = document.getElementById('admHtmlStatus');
       const admHtmlList = document.getElementById('admHtmlList');
@@ -5603,11 +5842,12 @@
           admHtmlList.innerHTML = '<div class="py-4 text-center text-slate-400">अभी कोई HTML सेक्शन अपलोड नहीं किया गया है।</div>';
           return;
         }
+        const targetLabels = { new: 'New (Row 3)', sm: 'Science Magnet', pyq: 'PYQ', notes: 'Class Notes' };
         admHtmlList.innerHTML = htmlSectionsCache.map(sec => `
           <div class="py-2.5 flex items-center justify-between gap-2" data-adm-html-id="${escHtml(sec.id)}">
             <div class="min-w-0">
-              <div class="font-bold text-slate-900 truncate">${escHtml(sec.icon || '🌐')} ${escHtml(sec.title || 'NEW')} <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">NEW</span></div>
-              <div class="text-[11px] text-slate-500 truncate">${escHtml(sec.fileName)} • ${formatSize(sec.size)}</div>
+              <div class="font-bold text-slate-900 truncate">${escHtml(sec.icon || '🌐')} ${escHtml(sec.title || 'NEW')} <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700">${escHtml(targetLabels[sec.targetCategory || 'new'] || 'New (Row 3)')}</span></div>
+              <div class="text-[11px] text-slate-500 truncate">${escHtml(sec.fileName || 'HTML')} • ${formatSize(sec.size)}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" data-adm-html-act="view" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold cursor-pointer">👁️ देखें</button>
@@ -5623,11 +5863,13 @@
         if (!file) { showHtmlStatus('कृपया पहले एक .html फ़ाइल चुनें।', true); return; }
         try {
           const content = await file.text();
+          const targetCategory = admHtmlTargetSelect?.value || 'new';
           const rec = {
             id: 'html-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
             title: (admHtmlTitle?.value || '').trim() || 'NEW',
             subtitle: (admHtmlSub?.value || '').trim() || (file.name + ' खोलें'),
             icon: (admHtmlIcon?.value || '').trim() || '🌐',
+            targetCategory,
             fileName: file.name,
             size: file.size,
             htmlContent: content,
@@ -5636,7 +5878,7 @@
           await saveHtmlSection(rec);
           admHtmlTitle.value = ''; admHtmlSub.value = ''; admHtmlFile.value = '';
           await loadAndRenderHtmlSections();
-          showHtmlStatus('✅ HTML सेक्शन Row 3 में जुड़ गया!', false);
+          showHtmlStatus('✅ HTML सेक्शन सफलतापूर्वक जुड़ गया!', false);
         } catch (err) {
           showHtmlStatus('अपलोड में त्रुटि: ' + (err?.message || 'Error'), true);
         }
@@ -5697,10 +5939,11 @@
               <div class="text-slate-600 truncate">${escHtml(r.qSnippet)}</div>
               ${r.note ? `<div class="text-rose-700 mt-0.5">नोट: ${escHtml(r.note)}</div>` : ''}
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
               <button type="button" data-rep-act="edit" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold cursor-pointer">✏️ संपादित करें</button>
+              <button type="button" data-rep-act="delq" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold cursor-pointer" title="टेस्ट से यह प्रश्न स्थायी रूप से हटाएँ">🗑️ प्रश्न हटाएँ</button>
               <button type="button" data-rep-act="toggle" class="px-2.5 py-1 rounded-lg ${r.resolved ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700'} font-bold cursor-pointer">${r.resolved ? '↩️ पुनः खोलें' : '✅ हल हुआ'}</button>
-              <button type="button" data-rep-act="del" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer">🗑️</button>
+              <button type="button" data-rep-act="del" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold cursor-pointer" title="केवल रिपोर्ट हटाएँ">🗑️ रिपोर्ट</button>
             </div>
           </div>
         `).join('');
@@ -5710,14 +5953,22 @@
         if (typeof TESTS_DATA === 'undefined' || !r) return null;
         if (r.testId && typeof r.qIdx === 'number' && r.qIdx >= 0) {
           const t = TESTS_DATA.find(x => x.id === r.testId);
-          if (t && t.questions && t.questions[r.qIdx]) return { test: t, qIdx: r.qIdx, q: t.questions[r.qIdx] };
+          if (t && t.questions && t.questions[r.qIdx]) {
+            const qObj = t.questions[r.qIdx];
+            const origIdx = typeof qObj._origIdx === 'number' ? qObj._origIdx : r.qIdx;
+            return { test: t, qIdx: r.qIdx, origIdx, q: qObj };
+          }
         }
         const snip = (r.qSnippet || '').replace(/\s+/g, ' ').trim().slice(0, 45);
         if (snip) {
           for (const t of TESTS_DATA) {
             for (let i = 0; i < (t.questions || []).length; i++) {
               const plain = (t.questions[i].q || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-              if (plain.includes(snip)) return { test: t, qIdx: i, q: t.questions[i] };
+              if (plain.includes(snip)) {
+                const qObj = t.questions[i];
+                const origIdx = typeof qObj._origIdx === 'number' ? qObj._origIdx : i;
+                return { test: t, qIdx: i, origIdx, q: qObj };
+              }
             }
           }
         }
@@ -5732,12 +5983,12 @@
 
       document.getElementById('admEditQSaveBtn')?.addEventListener('click', async () => {
         if (!pendingEditReport) return;
-        const { test, qIdx, q, reportId, isNew } = pendingEditReport;
+        const { test, qIdx, origIdx, q, reportId, isNew } = pendingEditReport;
         const newQ = document.getElementById('admEditQText')?.value || '';
         const newOpts = [0, 1, 2, 3].map(i => document.getElementById('admEditOpt' + i)?.value || '');
         const newAns = parseInt(document.getElementById('admEditCorrect')?.value || '0', 10);
         const newSol = document.getElementById('admEditSol')?.value || '';
-        let targetIdx = qIdx;
+        let targetIdx = typeof origIdx === 'number' ? origIdx : qIdx;
         if (isNew) {
           test.questions = test.questions || [];
           test.questions.push({ q: newQ, o: newOpts, a: newAns, s: newSol, si: [], m: 'Admin Added' });
@@ -5785,7 +6036,7 @@
             if (window.showToast) window.showToast('यह प्रश्न डेटा में नहीं मिला।');
             return;
           }
-          pendingEditReport = { test: found.test, qIdx: found.qIdx, q: found.q, reportId: id };
+          pendingEditReport = { test: found.test, qIdx: found.qIdx, origIdx: found.origIdx, q: found.q, reportId: id };
           const stripH = (v) => String(v || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
           document.getElementById('admEditQMeta').textContent = `${found.test.titleHi || found.test.titleEn} • प्रश्न ${found.qIdx + 1}`;
           document.getElementById('admEditQText').value = found.q.q || '';
@@ -5796,6 +6047,39 @@
           document.getElementById('admEditSol').value = found.q.s || '';
           document.getElementById('admEditQStatus')?.classList.add('hidden');
           document.getElementById('admEditQuestionModal')?.classList.remove('hidden');
+          return;
+        }
+        if (act === 'delq') {
+          const rep = reports.find(r => r.id === id);
+          const found = findQuestionForReport(rep);
+          if (!found) {
+            if (window.showToast) window.showToast('यह प्रश्न डेटा में नहीं मिला या पहले ही हटाया जा चुका है।');
+            return;
+          }
+          if (btn.dataset.confirming !== '1') {
+            btn.dataset.confirming = '1';
+            btn.textContent = '⚠️ पक्का हटाएँ?';
+            setTimeout(() => {
+              if (btn.isConnected && btn.dataset.confirming === '1') {
+                btn.dataset.confirming = '0';
+                btn.textContent = '🗑️ प्रश्न हटाएँ';
+              }
+            }, 3500);
+            return;
+          }
+          try {
+            const edits = JSON.parse(localStorage.getItem('rp_question_edits_v1') || '{}');
+            const delKey = `${found.test.id}::${found.origIdx}`;
+            edits[delKey] = { deleted: true, updatedAt: Date.now() };
+            localStorage.setItem('rp_question_edits_v1', JSON.stringify(edits));
+            if (window.rpSyncQuestionEditsToCloud) window.rpSyncQuestionEditsToCloud(edits);
+            if (window.rpApplyQuestionEdits) window.rpApplyQuestionEdits(edits);
+            if (typeof window.renderHome === 'function') window.renderHome();
+          } catch (err) {}
+          reports = reports.map(r => r.id === id ? Object.assign({}, r, { resolved: true }) : r);
+          saveReports(reports);
+          renderAdminReports();
+          if (window.showToast) window.showToast('✅ रिपोर्ट किया गया प्रश्न टेस्ट से हटा दिया गया!');
           return;
         }
         if (act === 'toggle') {
@@ -5828,11 +6112,19 @@
           const htmlSecs = await getAllHtmlSections();
           const pdfSerialized = [];
           for (const p of pdfs) {
-            pdfSerialized.push({
-              id: p.id, title: p.title, subject: p.subject, chapterTag: p.chapterTag || '',
-              fileName: p.fileName, size: p.size, uploadedAt: p.uploadedAt, order: p.order,
-              dataUrl: await blobToBase64(p.blob)
-            });
+            if (p.isLink && p.url) {
+              pdfSerialized.push({
+                id: p.id, title: p.title, subject: p.subject, chapterTag: p.chapterTag || '',
+                fileName: p.fileName || 'PDF Link', size: 0, url: p.url, isLink: true,
+                uploadedAt: p.uploadedAt, order: p.order
+              });
+            } else if (p.blob) {
+              pdfSerialized.push({
+                id: p.id, title: p.title, subject: p.subject, chapterTag: p.chapterTag || '',
+                fileName: p.fileName, size: p.size, uploadedAt: p.uploadedAt, order: p.order,
+                dataUrl: await blobToBase64(p.blob)
+              });
+            }
           }
           const payload = {
             version: 1,
@@ -5878,6 +6170,14 @@
           }
           if (Array.isArray(data.pdfs)) {
             for (const p of data.pdfs) {
+              if (p.isLink && p.url) {
+                await savePdfRecord({
+                  id: p.id, title: p.title, subject: p.subject, chapterTag: p.chapterTag || '',
+                  fileName: p.fileName || 'PDF Link', size: 0, url: p.url, isLink: true,
+                  uploadedAt: p.uploadedAt || Date.now(), order: p.order
+                });
+                continue;
+              }
               if (!p.dataUrl) continue;
               const res = await fetch(p.dataUrl);
               const blob = await res.blob();
@@ -5996,20 +6296,20 @@
         const htmlDoc = `<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>${escHtml(test.titleHi || test.titleEn)} — Printable Paper</title><style>
           @page { size: A4; margin: 7mm 8mm; }
           * { box-sizing: border-box; }
-          body { font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 10px; font-size: 11.5pt; line-height: 1.38; }
+          body { font-family: "Noto Sans Devanagari", system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; padding: 10px; font-size: 12pt; line-height: 1.38; }
           .paper-head { border-bottom: 1.5px solid #1e293b; padding-bottom: 5px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
           .paper-head h1 { margin: 0; font-size: 14pt; line-height: 1.2; }
           .paper-head p { margin: 2px 0 0; font-size: 10.5pt; color: #475569; }
           .meta { text-align: right; font-size: 9.5pt; color: #334155; white-space: nowrap; }
           .questions { column-count: ${cols === '2' ? '2' : '1'}; column-gap: 12px; column-rule: ${cols === '2' ? '1px solid #e2e8f0' : 'none'}; }
           .q-item { break-inside: avoid; margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px dashed #cbd5e1; }
-          .q-txt { font-weight: 600; margin-bottom: 2px; font-size: 11.5pt; }
+          .q-txt { font-weight: 600; margin-bottom: 2px; font-size: 12pt; }
           .q-txt p, .opt p { display: inline; margin: 0 !important; padding: 0 !important; }
           .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; padding-left: 8px; }
-          .opt { font-size: 11pt; line-height: 1.3; }
-          .ans-hi { font-weight: 700; color: #065f46; }
-          .sol { margin-top: 3px; padding: 4px 7px; background: #f8fafc; border-left: 2.5px solid #4f46e5; font-size: 10.5pt; line-height: 1.3; }
-          .sol p, .sol div { margin: 1px 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; font-size: 10.5pt !important; }
+          .opt { font-size: 12pt; line-height: 1.35; color: #0f172a; }
+          .ans-hi { color: inherit; }
+          .sol { margin-top: 3px; padding: 4px 7px; background: #f8fafc; border-left: 2.5px solid #4f46e5; font-size: 12pt; line-height: 1.35; }
+          .sol p, .sol div { margin: 1px 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; font-size: 12pt !important; }
           .sol ul { margin: 1px 0 !important; padding-left: 14px !important; }
           .sol li { margin: 0 !important; padding: 0 !important; }
           .imgs img { max-width: 180px; max-height: 100px; margin-top: 2px; border: 1px solid #cbd5e1; border-radius: 3px; }
@@ -6076,6 +6376,7 @@
         pdfView?.classList.remove('hidden');
         updateAdminUI();
         loadAndRenderPdfs();
+        if (window.syncAllMediaWithCloud) window.syncAllMediaWithCloud();
         window.scrollTo({ top: 0, behavior: 'auto' });
         if (window.history && (!history.state || !history.state.rpGuard)) history.pushState({ rpGuard: true }, '');
       };
@@ -6120,6 +6421,7 @@
       document.getElementById('adminOpenPdfBtn')?.addEventListener('click', window.openPdfLibrary);
       document.getElementById('adminLockNowBtn')?.addEventListener('click', () => {
         isAdminUnlocked = false;
+        try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); } catch (e) {}
         updateAdminUI();
         window.closeAdminPanel();
       });
@@ -6140,7 +6442,11 @@
         }
       };
 
+      updateAdminUI();
       loadAndRenderHtmlSections();
+      if (window.__rpFirebaseReady && window.syncAllMediaWithCloud) {
+        window.syncAllMediaWithCloud();
+      }
       document.getElementById('sidebarAdminBtn')?.addEventListener('click', () => {
         document.getElementById('closeSidebarBtn')?.click();
         window.openAdminPanel();
