@@ -349,6 +349,12 @@
     .pointer-events-none{pointer-events:none;}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0;}
     .min-h-0{min-height:0px !important;}
+    .max-w-2xl{max-width:42rem;}
+    .max-h-\[85vh\]{max-height:85vh;}
+    .overflow-x-auto{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+    .bg-slate-50\/70{background-color:rgba(248,250,252,0.7);}
+    .text-\[10px\]{font-size:10px;line-height:1.25;}
+    .backdrop-blur-xs{backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);}
     .overflow-y-auto{-webkit-overflow-scrolling:touch;touch-action:pan-y;}
     .bg-gradient-to-br{background-image:linear-gradient(to bottom right,#4f46e5,#7c3aed,#7e22ce);}
     .items-stretch{align-items:stretch;}
@@ -4114,8 +4120,12 @@
         return sb && !sb.classList.contains('-translate-x-full') && window.innerWidth < 1024;
       }
 
-      function ensureGuard() {
-        if (!history.state || !history.state.rpGuard) {
+      function ensureGuard(force) {
+        if (window.__rpBackExitTimer) {
+          clearTimeout(window.__rpBackExitTimer);
+          window.__rpBackExitTimer = null;
+        }
+        if (force || !history.state || !history.state.rpGuard) {
           history.pushState({ rpGuard: true }, '');
         }
       }
@@ -4147,7 +4157,8 @@
           }
         }
         if (e.target.closest('button, .cat-tab, [data-sidebar-cat]')) {
-          setTimeout(ensureGuard, 50);
+          ensureGuard(false);
+          setTimeout(() => ensureGuard(false), 50);
         }
       }, true);
 
@@ -4161,88 +4172,89 @@
         restoreScroll(targetScroll);
       });
       window.addEventListener('popstate', () => {
+        const rearm = () => ensureGuard(true);
         if (isVisible('syllabusTrackerView')) {
           if (window.closeSyllabusTracker) window.closeSyllabusTracker();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('chapterOneLinerView')) {
           if (window.closeChapterOneLiner) window.closeChapterOneLiner();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('pdfLibraryView')) {
           if (window.closePdfLibrary) window.closePdfLibrary();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('adminPanelView')) {
           if (window.closeAdminPanel) window.closeAdminPanel();
-          ensureGuard();
+          rearm();
           return;
         }
         // 1. Close open modals first
         if (isVisible('submitModal')) {
           document.getElementById('cancelSubmitBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('pauseModal')) {
           document.getElementById('resumeFromModalBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('mobilePaletteModal')) {
           document.getElementById('closeMobilePaletteBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('resetModal')) {
           document.getElementById('cancelResetBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('completedTestsModal')) {
           document.getElementById('closeCompletedTestsBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         if (isVisible('customMixModal')) {
           document.getElementById('closeCustomMixBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         // 2. Close mobile sidebar drawer if open
         if (isSidebarOpen()) {
           document.getElementById('closeSidebarBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         // 3. If in active quiz -> pause & return to exact previous view & scroll
         if (isVisible('testView')) {
           document.getElementById('backPauseBtn')?.click();
           restoreScroll(cameFromTestsSection ? savedTestsScroll : savedHomeScroll);
-          ensureGuard();
+          rearm();
           return;
         }
         // 4. If in result/review view -> return to exact previous view & scroll
         if (isVisible('resultView')) {
           document.getElementById('backHomeBtn')?.click();
           restoreScroll(cameFromTestsSection ? savedTestsScroll : savedHomeScroll);
-          ensureGuard();
+          rearm();
           return;
         }
         // 5. If analytics panel is open -> close it
         if (isVisible('analyticsPanel')) {
           document.getElementById('closeAnalyticsBtn')?.click();
-          ensureGuard();
+          rearm();
           return;
         }
         // 6. If category tests list is open -> go back to Home dashboard at saved scroll
         if (isVisible('testsSection')) {
           document.getElementById('backToHomeDashboardBtn')?.click();
           restoreScroll(savedHomeScroll);
-          ensureGuard();
+          rearm();
           return;
         }
 
