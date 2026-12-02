@@ -901,7 +901,7 @@
           </div>
           <button id="pauseBtn" type="button" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs sm:text-sm transition cursor-pointer" title="टेस्ट रोकें (Pause)"><span>⏸️</span><span class="hidden sm:inline"> रोकें</span></button>
           <button id="toggleDesktopPaletteBtn" type="button" class="hidden lg:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer" title="प्रश्न पैलेट दिखाएँ / छिपाएँ">◀️ पैलेट छिपाएँ</button>
-          <button id="mobilePaletteBtn" type="button" class="lg:hidden px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer">पैलेट</button>
+          <button id="mobilePaletteBtn" type="button" class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 cursor-pointer">⊞ पैलेट</button>
           <button id="openSubmitModalBtn" type="button" class="px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition cursor-pointer">सबमिट</button>
         </div>
       </div>
@@ -911,6 +911,10 @@
     <main id="testMainLayout" class="flex-1 min-h-0 max-w-7xl w-full mx-auto px-2.5 sm:px-4 py-2 sm:py-3 flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch">
       <!-- Question Panel -->
       <section id="questionPanel" class="flex-1 w-full min-w-0 h-full bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5 flex flex-col justify-between overflow-hidden">
+        <div id="mobileQuickPaletteBar" class="lg:hidden flex items-center gap-2 pb-2 mb-2 border-b border-slate-100 shrink-0">
+          <div id="mobileQuickPalette" class="flex-1 flex items-center gap-1.5 overflow-x-auto py-0.5"></div>
+          <button id="mobileQuickGridBtn" type="button" class="shrink-0 px-2 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-[11px] font-bold cursor-pointer" title="पूरा प्रश्न पैलेट देखें">⊞ सभी</button>
+        </div>
         <div class="flex-1 min-h-0 overflow-y-auto pr-1">
           <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
             <div class="flex items-center gap-2 flex-wrap"><span id="qCounter" class="text-sm font-bold text-indigo-700">प्रश्न 1 / 20</span><span id="qExamTag" class="hidden text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800"></span></div>
@@ -1189,15 +1193,46 @@
       </div>
     </div>
 
-    <!-- Review Filter Tabs -->
-    <div class="flex flex-wrap items-center gap-2 mb-4" id="reviewFilters">
-      <button type="button" data-filter="all" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white cursor-pointer">सभी</button>
-      <button type="button" data-filter="wrong" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">गलत</button>
-      <button type="button" data-filter="correct" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">सही</button>
-      <button type="button" data-filter="skipped" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">छोड़े गए</button>
+    <!-- Review Filter Tabs & Mobile Palette Trigger -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap items-center gap-2" id="reviewFilters">
+        <button type="button" data-filter="all" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white cursor-pointer">सभी</button>
+        <button type="button" data-filter="wrong" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">गलत</button>
+        <button type="button" data-filter="correct" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">सही</button>
+        <button type="button" data-filter="skipped" class="rev-filter px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 cursor-pointer">छोड़े गए</button>
+      </div>
+      <button id="resMobilePaletteBtn" type="button" class="lg:hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-700 cursor-pointer">⊞ प्रश्न पैलेट</button>
     </div>
 
-    <div id="reviewList" class="space-y-4"></div>
+    <!-- Mobile Result Quick Palette Strip -->
+    <div id="resMobileQuickPaletteBar" class="lg:hidden bg-white rounded-xl border border-slate-200 px-3 py-2 mb-3 flex items-center gap-2">
+      <div id="resMobileQuickPalette" class="flex-1 flex items-center gap-1.5 overflow-x-auto py-0.5"></div>
+    </div>
+
+    <!-- Practice-style 2-column Review Layout -->
+    <div class="flex flex-col lg:flex-row gap-4 items-start">
+      <div id="reviewList" class="flex-1 w-full min-w-0"></div>
+      <aside id="resPaletteSidebar" class="hidden lg:flex lg:flex-col w-64 shrink-0 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sticky top-4">
+        <h3 class="font-bold text-slate-800 text-sm mb-3">प्रश्न पैलेट (Result Palette)</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 mb-3 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> सही (<span id="resCntCorrect">0</span>)</div>
+          <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> गलत (<span id="resCntWrong">0</span>)</div>
+          <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-300 inline-block"></span> छोड़ा (<span id="resCntSkipped">0</span>)</div>
+        </div>
+        <div id="resPaletteGrid" class="grid grid-cols-5 gap-2"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- RESULT MOBILE PALETTE MODAL -->
+  <div id="resMobilePaletteModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-5 max-h-[80vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-slate-800">परिणाम प्रश्न पैलेट</h3>
+        <button id="closeResMobilePaletteBtn" type="button" class="text-slate-500 hover:text-slate-800 text-lg font-bold px-2 cursor-pointer">✕</button>
+      </div>
+      <div id="resMobilePaletteGrid" class="grid grid-cols-5 gap-2"></div>
+    </div>
   </div>
 
   <script>
@@ -1225,7 +1260,8 @@
       fontSizePx: 17,
       showAnalytics: false,
       pausedTest: null,
-      reviewFilter: 'all'
+      reviewFilter: 'all',
+      reviewIdx: 0
     };
 
     window.rpGetActiveQuestionRef = function() {
@@ -1640,6 +1676,11 @@
         }, 1000);
       }
 
+      const palSidebar = document.getElementById('paletteSidebar');
+      const palToggleBtn = document.getElementById('toggleDesktopPaletteBtn');
+      if (palSidebar) palSidebar.classList.add('lg:flex');
+      if (palToggleBtn) palToggleBtn.textContent = '◀️ पैलेट छिपाएँ';
+
       renderQuestion();
       renderPalette();
     }
@@ -1911,9 +1952,23 @@
       document.getElementById('cntRev').textContent = rev;
       document.getElementById('cntNotVis').textContent = notVis;
 
-      ['paletteGrid', 'mobilePaletteGrid'].forEach(gridId => {
+      const quickHtml = t.questions.map((_, i) => {
+        const isAns = state.answers[i] !== null;
+        const isRev = state.marked[i];
+        const isVis = state.visited[i];
+        let cls = 'bg-slate-100 text-slate-700 border-slate-200';
+        if (isRev && isAns) cls = 'bg-purple-600 text-white border-purple-700 ring-2 ring-emerald-400';
+        else if (isRev) cls = 'bg-purple-600 text-white border-purple-700';
+        else if (isAns) cls = 'bg-emerald-500 text-white border-emerald-600';
+        else if (isVis) cls = 'bg-rose-500 text-white border-rose-600';
+        const currRing = i === state.currentIdx ? 'ring-2 ring-offset-1 ring-indigo-600 scale-105' : '';
+        return `<button type="button" data-qidx="${i}" class="pal-btn shrink-0 min-w-[30px] h-7 px-1.5 rounded-lg border text-xs font-bold transition cursor-pointer ${cls} ${currRing}">${i + 1}</button>`;
+      }).join('');
+
+      ['paletteGrid', 'mobilePaletteGrid', 'mobileQuickPalette'].forEach(gridId => {
         const el = document.getElementById(gridId);
-        el.innerHTML = buttonsHtml;
+        if (!el) return;
+        el.innerHTML = gridId === 'mobileQuickPalette' ? quickHtml : buttonsHtml;
         el.querySelectorAll('.pal-btn').forEach(b => {
           b.addEventListener('click', () => {
             state.currentIdx = Number(b.dataset.qidx);
@@ -1922,6 +1977,12 @@
             renderPalette();
           });
         });
+        if (gridId === 'mobileQuickPalette') {
+          const activeBtn = el.querySelector(`[data-qidx="${state.currentIdx}"]`);
+          if (activeBtn && activeBtn.scrollIntoView) {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        }
       });
     }
 
@@ -1962,6 +2023,7 @@
       document.getElementById('resAccuracy').textContent = `${prog.accuracy ?? 0}%`;
 
       state.reviewFilter = 'all';
+      state.reviewIdx = 0;
       renderReviewList();
     }
 
@@ -2024,11 +2086,14 @@
       document.getElementById('resAccuracy').textContent = `${accuracy}%`;
 
       state.reviewFilter = 'all';
+      state.reviewIdx = 0;
       renderReviewList();
     }
 
     function renderReviewList() {
       const t = state.activeTest;
+      if (!t || !Array.isArray(t.questions)) return;
+
       document.querySelectorAll('.rev-filter').forEach(btn => {
         const active = btn.dataset.filter === state.reviewFilter;
         btn.className = active
@@ -2037,57 +2102,165 @@
       });
 
       const letters = ['A', 'B', 'C', 'D', 'E'];
-      const items = [];
-      t.questions.forEach((q, i) => {
+      let cntC = 0, cntW = 0, cntS = 0;
+      const filteredIndices = [];
+      const statuses = t.questions.map((q, i) => {
         const userAns = state.answers[i];
         const status = userAns === null ? 'skipped' : (userAns === q.a ? 'correct' : 'wrong');
-        if (state.reviewFilter !== 'all' && state.reviewFilter !== status) return;
+        if (status === 'correct') cntC++;
+        else if (status === 'wrong') cntW++;
+        else cntS++;
+        if (state.reviewFilter === 'all' || state.reviewFilter === status) {
+          filteredIndices.push(i);
+        }
+        return status;
+      });
 
-        const badge = status === 'correct'
-          ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">✓ सही</span>'
-          : status === 'wrong'
-            ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">✕ गलत</span>'
-            : '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">• छोड़ा गया</span>';
+      const cc = document.getElementById('resCntCorrect');
+      const cw = document.getElementById('resCntWrong');
+      const cs = document.getElementById('resCntSkipped');
+      if (cc) cc.textContent = cntC;
+      if (cw) cw.textContent = cntW;
+      if (cs) cs.textContent = cntS;
 
-        const optsHtml = q.o.map((optHtml, oi) => {
-          let cls = 'border-slate-200 bg-slate-50/60 text-slate-700';
-          if (oi === q.a) cls = 'border-emerald-400 bg-emerald-50 text-emerald-900 font-medium';
-          else if (oi === userAns && userAns !== q.a) cls = 'border-rose-400 bg-rose-50 text-rose-900';
-          return `
-            <div class="p-3 rounded-xl border text-base flex items-start gap-2.5 ${cls}">
-              <span class="font-bold shrink-0">${letters[oi] || oi + 1}.</span>
-              <span class="opt-html flex-1">${optHtml}</span>
-            </div>
-          `;
-        }).join('');
+      if (typeof state.reviewIdx !== 'number' || state.reviewIdx < 0) state.reviewIdx = 0;
+      if (state.reviewIdx >= filteredIndices.length) state.reviewIdx = Math.max(0, filteredIndices.length - 1);
 
-        const soImgsHtml = (q.si && q.si.length > 0)
-          ? `<div class="mt-3 space-y-2">${q.si.map(url => `<img src="${url}" alt="Solution diagram" class="max-w-full h-auto rounded-lg border border-slate-200" />`).join('')}</div>`
-          : '';
+      const activeOrigIdx = filteredIndices.length > 0 ? filteredIndices[state.reviewIdx] : -1;
 
-        items.push(`
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="text-sm font-bold text-indigo-700">प्रश्न ${i + 1}</span>
-              ${badge}
-            </div>
-            <div class="q-html text-slate-800 font-medium mb-4 leading-relaxed">${q.q}</div>
-            <div class="space-y-2 mb-4">${optsHtml}</div>
-            ${(q.s || soImgsHtml) ? `
-              <div class="sol-html bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-slate-800">
-                <div class="font-bold text-amber-800 mb-1.5">💡 व्याख्या (Solution):</div>
-                <div class="q-html leading-relaxed">${q.s || ''}</div>
-                ${soImgsHtml}
-              </div>
-            ` : ''}
-          </div>
-        `);
+      const buildResPalHtml = (isQuick) => t.questions.map((_, i) => {
+        const st = statuses[i];
+        let cls = 'bg-slate-200 text-slate-700 border-slate-300';
+        if (st === 'correct') cls = 'bg-emerald-500 text-white border-emerald-600';
+        else if (st === 'wrong') cls = 'bg-rose-500 text-white border-rose-600';
+        const isDimmed = state.reviewFilter !== 'all' && state.reviewFilter !== st ? 'opacity-45' : '';
+        const currRing = i === activeOrigIdx ? 'ring-2 ring-offset-1 ring-indigo-600 scale-105' : '';
+        const sizeCls = isQuick ? 'shrink-0 min-w-[30px] h-7 px-1.5' : 'h-8';
+        return `<button type="button" data-rqidx="${i}" class="res-pal-btn ${sizeCls} rounded-lg border text-xs font-bold transition cursor-pointer ${cls} ${isDimmed} ${currRing}">${i + 1}</button>`;
+      }).join('');
+
+      ['resPaletteGrid', 'resMobilePaletteGrid', 'resMobileQuickPalette'].forEach(gridId => {
+        const el = document.getElementById(gridId);
+        if (!el) return;
+        el.innerHTML = buildResPalHtml(gridId === 'resMobileQuickPalette');
+        el.querySelectorAll('.res-pal-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const targetOrig = Number(b.dataset.rqidx);
+            let pos = filteredIndices.indexOf(targetOrig);
+            if (pos === -1) {
+              state.reviewFilter = 'all';
+              pos = targetOrig;
+            }
+            state.reviewIdx = pos;
+            const modal = document.getElementById('resMobilePaletteModal');
+            if (modal) modal.classList.add('hidden');
+            renderReviewList();
+          });
+        });
+        if (gridId === 'resMobileQuickPalette' && activeOrigIdx >= 0) {
+          const activeBtn = el.querySelector(`[data-rqidx="${activeOrigIdx}"]`);
+          if (activeBtn && activeBtn.scrollIntoView) {
+            activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          }
+        }
       });
 
       const listEl = document.getElementById('reviewList');
-      listEl.innerHTML = items.length > 0
-        ? items.join('')
-        : '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">इस फ़िल्टर में कोई प्रश्न नहीं है।</div>';
+      if (filteredIndices.length === 0) {
+        listEl.innerHTML = '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">इस फ़िल्टर में कोई प्रश्न नहीं है।</div>';
+        return;
+      }
+
+      const i = activeOrigIdx;
+      const q = t.questions[i];
+      const userAns = state.answers[i];
+      const status = statuses[i];
+      const isRight = status === 'correct';
+      const ansLetter = letters[q.a] || (q.a + 1);
+
+      const badge = status === 'correct'
+        ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">✓ सही</span>'
+        : status === 'wrong'
+          ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">✕ गलत</span>'
+          : '<span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">• छोड़ा गया</span>';
+
+      const optsHtml = q.o.map((optHtml, oi) => {
+        const selected = userAns === oi;
+        let btnCls = 'border-slate-200 bg-white';
+        let badgeCls = 'bg-slate-100 text-slate-700';
+        if (oi === q.a) {
+          btnCls = 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200';
+          badgeCls = 'bg-emerald-600 text-white';
+        } else if (selected && oi !== q.a) {
+          btnCls = 'border-rose-500 bg-rose-50 ring-2 ring-rose-200';
+          badgeCls = 'bg-rose-600 text-white';
+        }
+        return `
+          <div class="w-full text-left p-2.5 sm:p-3 rounded-xl border flex items-start gap-3 ${btnCls}">
+            <span class="w-8 h-8 rounded-lg text-sm font-bold flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">${letters[oi] || oi + 1}</span>
+            <span class="opt-html text-base sm:text-lg text-slate-800 leading-relaxed flex-1">${optHtml}</span>
+          </div>
+        `;
+      }).join('');
+
+      const soImgsHtml = (q.si && q.si.length > 0)
+        ? `<div class="mt-2 space-y-2">${q.si.map(url => `<img src="${url}" alt="Solution diagram" class="max-w-full h-auto rounded-lg border border-slate-200" />`).join('')}</div>`
+        : '';
+
+      const headerMsg = userAns === null
+        ? `👁️ छोड़ा गया — सही उत्तर: (${ansLetter})`
+        : (isRight ? '✓ बिल्कुल सही!' : `✕ गलत उत्तर — सही उत्तर: (${ansLetter})`);
+
+      const solBoxCls = isRight
+        ? 'sol-html mt-4 p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 leading-relaxed'
+        : (status === 'wrong'
+          ? 'sol-html mt-4 p-4 rounded-xl border border-rose-300 bg-rose-50 text-rose-950 leading-relaxed'
+          : 'sol-html mt-4 p-4 rounded-xl border border-amber-200 bg-amber-50/70 text-slate-800 leading-relaxed');
+
+      listEl.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-slate-100">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-indigo-700">प्रश्न ${i + 1} / ${t.questions.length}</span>
+                ${q.m ? `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">${q.m}</span>` : ''}
+              </div>
+              ${badge}
+            </div>
+            <div class="q-html text-base sm:text-lg text-slate-800 font-medium leading-relaxed mb-3.5">${q.q}</div>
+            <div class="space-y-2">${optsHtml}</div>
+            <div class="${solBoxCls}">
+              <div class="font-bold mb-1">${headerMsg}</div>
+              ${q.s ? `<div class="font-bold text-amber-800 text-xs sm:text-sm mt-2 mb-1">💡 व्याख्या (Solution):</div><div class="text-slate-800 mt-1">${q.s}</div>` : ''}
+              ${soImgsHtml}
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-3 mt-4 border-t border-slate-100">
+            <button id="resPrevBtn" type="button" ${state.reviewIdx === 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-medium text-slate-700 disabled:opacity-40 cursor-pointer">← पिछला</button>
+            <span class="text-xs font-semibold text-slate-500">${state.reviewIdx + 1} / ${filteredIndices.length}</span>
+            <button id="resNextBtn" type="button" ${state.reviewIdx >= filteredIndices.length - 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm disabled:opacity-40 cursor-pointer">अगला →</button>
+          </div>
+        </div>
+      `;
+
+      const prevBtn = document.getElementById('resPrevBtn');
+      const nextBtn = document.getElementById('resNextBtn');
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          if (state.reviewIdx > 0) {
+            state.reviewIdx--;
+            renderReviewList();
+          }
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          if (state.reviewIdx < filteredIndices.length - 1) {
+            state.reviewIdx++;
+            renderReviewList();
+          }
+        });
+      }
     }
 
     // Event Listeners
@@ -2163,8 +2336,20 @@
       document.getElementById('mobilePaletteBtn').addEventListener('click', () => {
         document.getElementById('mobilePaletteModal').classList.remove('hidden');
       });
+      const mqgb = document.getElementById('mobileQuickGridBtn');
+      if (mqgb) mqgb.addEventListener('click', () => {
+        document.getElementById('mobilePaletteModal').classList.remove('hidden');
+      });
       document.getElementById('closeMobilePaletteBtn').addEventListener('click', () => {
         document.getElementById('mobilePaletteModal').classList.add('hidden');
+      });
+      const rmpb = document.getElementById('resMobilePaletteBtn');
+      if (rmpb) rmpb.addEventListener('click', () => {
+        document.getElementById('resMobilePaletteModal').classList.remove('hidden');
+      });
+      const crmpb = document.getElementById('closeResMobilePaletteBtn');
+      if (crmpb) crmpb.addEventListener('click', () => {
+        document.getElementById('resMobilePaletteModal').classList.add('hidden');
       });
 
       document.getElementById('openSubmitModalBtn').addEventListener('click', openSubmitModal);
@@ -2176,6 +2361,7 @@
       document.querySelectorAll('.rev-filter').forEach(btn => {
         btn.addEventListener('click', () => {
           state.reviewFilter = btn.dataset.filter;
+          state.reviewIdx = 0;
           renderReviewList();
         });
       });
