@@ -1289,6 +1289,7 @@
       fontSizePx: 17,
       showAnalytics: false,
       pausedTest: null,
+      pausedTests: {},
       reviewFilter: 'all'
     };
 
@@ -1355,20 +1356,40 @@
             if (typeof parsed.negativeMarking === 'boolean') {
               state.negativeMarking = parsed.negativeMarking;
             }
+            if (parsed.pausedTests && typeof parsed.pausedTests === 'object') {
+              state.pausedTests = parsed.pausedTests;
+            }
             if (parsed.pausedTest && typeof parsed.pausedTest === 'object') {
               state.pausedTest = parsed.pausedTest;
+              const pk = `${parsed.pausedTest.id}::${parsed.pausedTest.practiceMode ? 'practice' : 'exam'}`;
+              if (!state.pausedTests[pk]) state.pausedTests[pk] = parsed.pausedTest;
             }
           }
         }
       } catch (e) {}
     }
 
+    function getPausedKey(id, isPractice) {
+      return `${id}::${isPractice ? 'practice' : 'exam'}`;
+    }
+
+    window.getPausedTestInfo = function(id, isPractice) {
+      if (!id) return null;
+      const pk = getPausedKey(id, isPractice);
+      if (state.pausedTests && state.pausedTests[pk]) return state.pausedTests[pk];
+      if (state.pausedTest && state.pausedTest.id === id && Boolean(state.pausedTest.practiceMode) === Boolean(isPractice)) {
+        return state.pausedTest;
+      }
+      return null;
+    };
+
     function saveProgress(skipCloud) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           progress: state.progress,
           negativeMarking: state.negativeMarking,
-          pausedTest: state.pausedTest
+          pausedTest: state.pausedTest,
+          pausedTests: state.pausedTests || {}
         }));
         if (!skipCloud) localStorage.setItem('rp_offline_dirty', String(Date.now()));
       } catch (e) {}
@@ -1612,11 +1633,11 @@
             </div>
             <div class="mt-4 space-y-2">
               <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-start-id="${t.id}" class="start-test-btn py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer uppercase tracking-wide">
-                  ${prog ? 'Re-Attempt' : 'Attempt'}
+                <button type="button" data-start-id="${t.id}" class="start-test-btn py-2.5 px-3 rounded-xl ${window.getPausedTestInfo(t.id, false) ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'} text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer uppercase tracking-wide">
+                  ${window.getPausedTestInfo(t.id, false) ? '⏸ जारी रखें' : (prog ? 'Re-Attempt' : 'Attempt')}
                 </button>
-                <button type="button" data-practice-id="${t.id}" class="practice-test-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
-                  अभ्यास मोड
+                <button type="button" data-practice-id="${t.id}" class="practice-test-btn py-2.5 px-3 rounded-xl border ${window.getPausedTestInfo(t.id, true) ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'} text-xs sm:text-sm font-semibold transition cursor-pointer">
+                  ${window.getPausedTestInfo(t.id, true) ? '⏸ जारी रखें' : 'अभ्यास मोड'}
                 </button>
               </div>
               ${prog ? `
@@ -1684,22 +1705,35 @@
       startTest(randomTest);
     }
 
-    function startTest(testObj, isPractice = false) {
+    function startTest(testObj, isPractice = false, forceFresh = false) {
       if (state.timerId) {
         clearInterval(state.timerId);
         state.timerId = null;
       }
       state.activeTest = testObj;
       state.practiceMode = Boolean(isPractice);
-      state.currentIdx = 0;
       const n = testObj.questions.length;
-      state.answers = new Array(n).fill(null);
-      state.marked = new Array(n).fill(false);
-      state.visited = new Array(n).fill(false);
-      state.visited[0] = true;
-      state.revealed = new Array(n).fill(false);
-      state.totalTime = testObj.timeSec;
-      state.timeLeft = testObj.timeSec;
+      const savedPaused = !forceFresh ? window.getPausedTestInfo(testObj.id, state.practiceMode) : null;
+      const canResume = savedPaused && Array.isArray(savedPaused.answers) && savedPaused.answers.length === n;
+      if (canResume) {
+        state.currentIdx = Math.min(Math.max(0, Number(savedPaused.currentIdx) || 0), n - 1);
+        state.answers = savedPaused.answers.slice();
+        state.marked = Array.isArray(savedPaused.marked) && savedPaused.marked.length === n ? savedPaused.marked.slice() : new Array(n).fill(false);
+        state.visited = Array.isArray(savedPaused.visited) && savedPaused.visited.length === n ? savedPaused.visited.slice() : new Array(n).fill(false);
+        state.visited[state.currentIdx] = true;
+        state.revealed = Array.isArray(savedPaused.revealed) && savedPaused.revealed.length === n ? savedPaused.revealed.slice() : new Array(n).fill(false);
+        state.totalTime = savedPaused.totalTime || testObj.timeSec;
+        state.timeLeft = (!state.practiceMode && typeof savedPaused.timeLeft === 'number' && savedPaused.timeLeft > 0) ? savedPaused.timeLeft : testObj.timeSec;
+      } else {
+        state.currentIdx = 0;
+        state.answers = new Array(n).fill(null);
+        state.marked = new Array(n).fill(false);
+        state.visited = new Array(n).fill(false);
+        state.visited[0] = true;
+        state.revealed = new Array(n).fill(false);
+        state.totalTime = testObj.timeSec;
+        state.timeLeft = testObj.timeSec;
+      }
 
       document.getElementById('homeView').classList.add('hidden');
       document.getElementById('reviewPageView')?.classList.add('hidden');
@@ -1726,6 +1760,9 @@
           if (state.isPaused) return;
           state.timeLeft--;
           updateTimerUI();
+          if (state.timeLeft > 0 && state.timeLeft % 5 === 0) {
+            autoSaveActiveTest(true);
+          }
           if (state.timeLeft <= 0) {
             clearInterval(state.timerId);
             state.timerId = null;
@@ -1738,10 +1775,10 @@
       renderPalette();
     }
 
-    function saveCurrentAsPaused() {
-      if (!state.activeTest) return;
+    function buildPausedSnapshot() {
+      if (!state.activeTest) return null;
       const t = state.activeTest;
-      state.pausedTest = {
+      return {
         id: t.id,
         num: t.num,
         titleHi: t.titleHi,
@@ -1754,13 +1791,29 @@
         totalTime: state.totalTime,
         timeLeft: state.timeLeft,
         currentIdx: state.currentIdx,
-        answers: state.answers,
-        marked: state.marked,
-        visited: state.visited,
+        answers: state.answers.slice(),
+        marked: state.marked.slice(),
+        visited: state.visited.slice(),
         practiceMode: !!state.practiceMode,
-        revealed: state.revealed || []
+        revealed: (state.revealed || []).slice(),
+        updatedAt: Date.now()
       };
-      saveProgress();
+    }
+
+    function autoSaveActiveTest(skipCloud = true) {
+      if (!state.activeTest) return;
+      const tv = document.getElementById('testView');
+      if (!tv || tv.classList.contains('hidden')) return;
+      const snap = buildPausedSnapshot();
+      if (!snap) return;
+      if (!state.pausedTests || typeof state.pausedTests !== 'object') state.pausedTests = {};
+      state.pausedTests[getPausedKey(snap.id, snap.practiceMode)] = snap;
+      state.pausedTest = snap;
+      saveProgress(skipCloud);
+    }
+
+    function saveCurrentAsPaused() {
+      autoSaveActiveTest(false);
     }
 
     function pauseTest() {
@@ -1858,6 +1911,9 @@
           if (state.isPaused) return;
           state.timeLeft--;
           updateTimerUI();
+          if (state.timeLeft > 0 && state.timeLeft % 5 === 0) {
+            autoSaveActiveTest(true);
+          }
           if (state.timeLeft <= 0) {
             clearInterval(state.timerId);
             state.timerId = null;
@@ -1978,10 +2034,12 @@
       optContainer.querySelectorAll('.opt-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.answers[idx] = Number(btn.dataset.opt);
+          autoSaveActiveTest(true);
           renderQuestion();
           renderPalette();
         });
       });
+      autoSaveActiveTest(true);
 
       document.getElementById('prevBtn').disabled = idx === 0;
       document.getElementById('nextBtn').textContent = idx === t.questions.length - 1 ? 'अंतिम प्रश्न (सहेजें)' : 'सहेजें और अगला →';
@@ -2093,10 +2151,18 @@
       const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
       const timeTaken = state.totalTime - Math.max(0, state.timeLeft);
 
-      if (state.pausedTest && state.pausedTest.id === t.id) {
-        state.pausedTest = null;
-        saveProgress();
+      const pKey = getPausedKey(t.id, state.practiceMode);
+      let pausedCleared = false;
+      if (state.pausedTests && state.pausedTests[pKey]) {
+        delete state.pausedTests[pKey];
+        pausedCleared = true;
       }
+      if (state.pausedTest && state.pausedTest.id === t.id && Boolean(state.pausedTest.practiceMode) === Boolean(state.practiceMode)) {
+        const remKeys = Object.keys(state.pausedTests || {});
+        state.pausedTest = remKeys.length > 0 ? state.pausedTests[remKeys[remKeys.length - 1]] : null;
+        pausedCleared = true;
+      }
+      if (pausedCleared) saveProgress();
       if (t.isNtpc && !state.practiceMode && typeof window.recordNtpcResult === 'function') {
         window.recordNtpcResult(t, correct, wrong, skipped, accuracy, rawScore, state.answers, timeTaken);
       }
@@ -2377,7 +2443,7 @@
         document.getElementById('resetModal').classList.add('hidden');
       });
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
-        state.progress = {}; state.pausedTest = null;
+        state.progress = {}; state.pausedTest = null; state.pausedTests = {};
         if (typeof window.resetNtpcProg === 'function') window.resetNtpcProg(true);
         saveProgress();
         document.getElementById('resetModal').classList.add('hidden');
@@ -2435,7 +2501,7 @@
       });
 
       document.getElementById('retryTestBtn').addEventListener('click', () => {
-        if (state.activeTest) startTest(state.activeTest);
+        if (state.activeTest) startTest(state.activeTest, false, true);
       });
 
       document.getElementById('backHomeBtn').addEventListener('click', renderHome);
@@ -2445,10 +2511,19 @@
       document.getElementById('saveAndBackBtn').addEventListener('click', pauseAndBackToHome);
       document.getElementById('resumeBannerBtn').addEventListener('click', resumeSavedPausedTest);
       document.getElementById('discardPausedBtn').addEventListener('click', () => {
-        state.pausedTest = null;
+        if (state.pausedTest && state.pausedTests) {
+          delete state.pausedTests[getPausedKey(state.pausedTest.id, state.pausedTest.practiceMode)];
+        }
+        const remKeys = Object.keys(state.pausedTests || {});
+        state.pausedTest = remKeys.length > 0 ? state.pausedTests[remKeys[remKeys.length - 1]] : null;
         saveProgress();
         renderHome();
       });
+      window.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') autoSaveActiveTest(true);
+      });
+      window.addEventListener('pagehide', () => autoSaveActiveTest(true));
+      window.addEventListener('beforeunload', () => autoSaveActiveTest(true));
 
       // Completed Tests Modal logic
       let completedCatFilter = 'all';
@@ -2637,7 +2712,7 @@
               return;
             }
             const t = TESTS_DATA.find(x => x.id === btn.dataset.compRetake);
-            if (t) startTest(t, false);
+            if (t) startTest(t, false, true);
           });
         });
       }
@@ -3566,6 +3641,7 @@
           progress: state.progress,
           negativeMarking: state.negativeMarking,
           pausedTest: state.pausedTest || null,
+          pausedTests: state.pausedTests || {},
           ntpcProgress: (typeof window.getNtpcProg === 'function') ? window.getNtpcProg() : null,
           appSettings: getAppSettingsForCloud(),
           updatedAt: Date.now()
@@ -3672,6 +3748,9 @@
             }
           });
           state.progress = merged;
+          if (data.pausedTests && typeof data.pausedTests === 'object') {
+            state.pausedTests = Object.assign({}, data.pausedTests, state.pausedTests || {});
+          }
           if (!state.pausedTest && data.pausedTest) {
             state.pausedTest = data.pausedTest;
           }
@@ -3722,6 +3801,7 @@
               progress: state.progress,
               negativeMarking: state.negativeMarking,
               pausedTest: state.pausedTest || null,
+          pausedTests: state.pausedTests || {},
               ntpcProgress: (typeof window.getNtpcProg === 'function') ? window.getNtpcProg() : null,
               appSettings: getAppSettingsForCloud(),
               updatedAt: Date.now()
@@ -7943,8 +8023,8 @@
               </div>
               <div class="space-y-2">
                 <div class="grid grid-cols-2 gap-2">
-                  <button type="button" data-ntpc-sid="${s.shift_id}" data-ntpc-mode="test" class="ntpc-shift-btn py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">🎯 फुल टेस्ट</button>
-                  <button type="button" data-ntpc-sid="${s.shift_id}" data-ntpc-mode="practice" class="ntpc-shift-btn py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">📖 अभ्यास</button>
+                  <button type="button" data-ntpc-sid="${s.shift_id}" data-ntpc-mode="test" class="ntpc-shift-btn py-2 px-3 rounded-xl ${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo('ntpc-shift-' + s.shift_id, false)) ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'} text-white text-xs font-bold shadow-xs transition cursor-pointer">${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo('ntpc-shift-' + s.shift_id, false)) ? '⏸ जारी रखें' : '🎯 फुल टेस्ट'}</button>
+                  <button type="button" data-ntpc-sid="${s.shift_id}" data-ntpc-mode="practice" class="ntpc-shift-btn py-2 px-3 rounded-xl border ${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo('ntpc-shift-' + s.shift_id, true)) ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'} text-xs font-semibold transition cursor-pointer">${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo('ntpc-shift-' + s.shift_id, true)) ? '⏸ जारी रखें' : '📖 अभ्यास'}</button>
                 </div>
                 ${info && Array.isArray(info.answers) ? `<button type="button" data-ntpc-view="${s.shift_id}" class="ntpc-view-res-btn w-full py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition cursor-pointer">📊 परिणाम देखें</button>` : ''}
               </div>
@@ -8054,8 +8134,8 @@
                 </div>
                 <div class="space-y-2">
                   <div class="grid grid-cols-2 gap-2">
-                    <button type="button" data-ntpc-grp="${groupId}" data-ntpc-chap="${escHtml(chap)}" data-ntpc-set="${i}" data-ntpc-mode="test" class="ntpc-mini-btn py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition cursor-pointer">🎯 टेस्ट</button>
-                    <button type="button" data-ntpc-grp="${groupId}" data-ntpc-chap="${escHtml(chap)}" data-ntpc-set="${i}" data-ntpc-mode="practice" class="ntpc-mini-btn py-2 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">📖 अभ्यास</button>
+                    <button type="button" data-ntpc-grp="${groupId}" data-ntpc-chap="${escHtml(chap)}" data-ntpc-set="${i}" data-ntpc-mode="test" class="ntpc-mini-btn py-2 px-3 rounded-xl ${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo(setId, false)) ? 'bg-amber-500 hover:bg-amber-600' : 'bg-indigo-600 hover:bg-indigo-700'} text-white text-xs font-bold shadow-xs transition cursor-pointer">${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo(setId, false)) ? '⏸ जारी रखें' : '🎯 टेस्ट'}</button>
+                    <button type="button" data-ntpc-grp="${groupId}" data-ntpc-chap="${escHtml(chap)}" data-ntpc-set="${i}" data-ntpc-mode="practice" class="ntpc-mini-btn py-2 px-3 rounded-xl border ${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo(setId, true)) ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'} text-xs font-semibold transition cursor-pointer">${(typeof window.getPausedTestInfo === 'function' && window.getPausedTestInfo(setId, true)) ? '⏸ जारी रखें' : '📖 अभ्यास'}</button>
                   </div>
                   ${info && Array.isArray(info.answers) ? `<button type="button" data-ntpc-mview-grp="${groupId}" data-ntpc-mview-chap="${escHtml(chap)}" data-ntpc-mview-set="${i}" class="ntpc-mini-view-btn w-full py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition cursor-pointer">📊 परिणाम देखें</button>` : ''}
                 </div>
