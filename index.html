@@ -1294,9 +1294,14 @@
     };
 
     window.rpGetActiveQuestionRef = function() {
+      const qObj = (state && state.activeTest && Array.isArray(state.activeTest.questions) && typeof state.currentIdx === 'number')
+        ? state.activeTest.questions[state.currentIdx]
+        : null;
       return {
         testId: (state && state.activeTest && state.activeTest.id) ? state.activeTest.id : '',
-        qIdx: (state && typeof state.currentIdx === 'number') ? state.currentIdx : -1
+        qIdx: (state && typeof state.currentIdx === 'number') ? state.currentIdx : -1,
+        ntpcShiftId: (qObj && qObj._ntpcShiftId) ? qObj._ntpcShiftId : (state && state.activeTest && state.activeTest.ntpcShiftId ? state.activeTest.ntpcShiftId : null),
+        ntpcQno: (qObj && qObj._ntpcQno) ? qObj._ntpcQno : null
       };
     };
     window.rpApplyQuestionEdits = function(editsMap) {
@@ -1340,9 +1345,10 @@
         newExtras.sort((a, b) => a.idx - b.idx);
         t.questions = baseList.filter(q => !q._rpDeleted).concat(newExtras.map(x => x.qObj));
       });
-      if (typeof NTPC_SHIFTS_DATA !== 'undefined' && Array.isArray(NTPC_SHIFTS_DATA)) {
+      const ntpcList = window.NTPC_SHIFTS_DATA;
+      if (Array.isArray(ntpcList)) {
         const letters = ['A', 'B', 'C', 'D'];
-        NTPC_SHIFTS_DATA.forEach((s) => {
+        ntpcList.forEach((s) => {
           if (!s._origQuestions) {
             s._origQuestions = (s.questions || []).map((q, idx) => Object.assign({}, q, {
               opts: q.opts ? Object.assign({}, q.opts) : {},
@@ -4462,12 +4468,16 @@
         selectedMixTags.clear();
         renderMixTags();
       });
-      document.getElementById('sidebarRandomBtn')?.addEventListener('click', () => {
-        setTimeout(renderMixTags, 20);
-      });
-      document.getElementById('randomTestBtn')?.addEventListener('click', () => {
-        setTimeout(renderMixTags, 20);
-      });
+      function syncMixWithActiveCat() {
+        if (typeof state !== 'undefined' && state.categoryFilter && MIX_CAT_DEFS.some(c => c.key === state.categoryFilter)) {
+          selectedMixCats.clear();
+          selectedMixCats.add(state.categoryFilter);
+          selectedMixTags.clear();
+        }
+        renderMixTags();
+      }
+      document.getElementById('sidebarRandomBtn')?.addEventListener('click', syncMixWithActiveCat);
+      document.getElementById('randomTestBtn')?.addEventListener('click', syncMixWithActiveCat);
 
       function launchCustomMix(isPractice) {
         const allowAllCats = selectedMixCats.size === 0;
@@ -6124,7 +6134,14 @@
 
       window.openChapterOneLiner = function() {
         prevScroll = window.scrollY || 0;
+        if (catSel && typeof state !== 'undefined' && state.categoryFilter) {
+          const cf = state.categoryFilter;
+          if (Array.from(catSel.options).some(o => o.value === cf)) {
+            catSel.value = cf;
+          }
+        }
         populateChapters();
+        renderOneLiners();
         document.getElementById('homeView')?.classList.add('hidden');
         document.getElementById('testView')?.classList.add('hidden');
         document.getElementById('resultView')?.classList.add('hidden');
@@ -6146,8 +6163,9 @@
         });
       };
 
-      catSel?.addEventListener('change', populateChapters);
-      subjSel?.addEventListener('change', populateChapters);
+      catSel?.addEventListener('change', () => { populateChapters(); renderOneLiners(); });
+      subjSel?.addEventListener('change', () => { populateChapters(); renderOneLiners(); });
+      chSel?.addEventListener('change', renderOneLiners);
       searchBtn?.addEventListener('click', renderOneLiners);
       listEl?.addEventListener('click', (e) => {
         const clamped = e.target.closest('#olItemsList > div')?.querySelector('.ol-clamp-3');
@@ -6964,6 +6982,8 @@
           id: 'rep-' + Date.now(),
           testId: ref.testId,
           qIdx: ref.qIdx,
+          ntpcShiftId: ref.ntpcShiftId || null,
+          ntpcQno: ref.ntpcQno || null,
           meta: reportMeta.textContent || '',
           qSnippet: (document.getElementById('qText')?.textContent || '').trim().slice(0, 120),
           reason: reportReason.value,
@@ -7130,7 +7150,8 @@
             }
           }
         }
-        if (typeof NTPC_SHIFTS_DATA !== 'undefined' && Array.isArray(NTPC_SHIFTS_DATA)) {
+        const ntpcList = window.NTPC_SHIFTS_DATA;
+        if (Array.isArray(ntpcList)) {
           const letters = ['A', 'B', 'C', 'D'];
           const makeNtpcWrap = (shift, qObj, idx) => ({
             test: {
@@ -7148,19 +7169,22 @@
               s: qObj.exp || ''
             }
           });
+          if (r.ntpcShiftId && r.ntpcQno) {
+            const sh = ntpcList.find(x => Number(x.shift_id) === Number(r.ntpcShiftId));
+            if (sh && Array.isArray(sh.questions)) {
+              const qi = sh.questions.findIndex(x => Number(x.qno) === Number(r.ntpcQno));
+              if (qi >= 0) return makeNtpcWrap(sh, sh.questions[qi], qi);
+            }
+          }
           const mShift = String(r.testId || '').match(/^ntpc-shift-(\d+)$/);
           if (mShift && typeof r.qIdx === 'number' && r.qIdx >= 0) {
-            const sh = NTPC_SHIFTS_DATA.find(x => x.shift_id === Number(mShift[1]));
+            const sh = ntpcList.find(x => x.shift_id === Number(mShift[1]));
             if (sh && sh.questions && sh.questions[r.qIdx]) {
-              const qObj = sh.questions[r.qIdx];
-              const plain = (qObj.q || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-              if (!snip || plain.includes(snip.slice(0, 20))) {
-                return makeNtpcWrap(sh, qObj, r.qIdx);
-              }
+              return makeNtpcWrap(sh, sh.questions[r.qIdx], r.qIdx);
             }
           }
           if (snip) {
-            for (const sh of NTPC_SHIFTS_DATA) {
+            for (const sh of ntpcList) {
               for (let i = 0; i < (sh.questions || []).length; i++) {
                 const qObj = sh.questions[i];
                 const plain = (qObj.q || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -7439,9 +7463,10 @@
         if (window.saveProgressToCloud) window.saveProgressToCloud();
       }
       function getNtpcPrintableTests() {
-        if (typeof NTPC_SHIFTS_DATA === 'undefined' || !Array.isArray(NTPC_SHIFTS_DATA)) return [];
+        const ntpcList = window.NTPC_SHIFTS_DATA;
+        if (!Array.isArray(ntpcList)) return [];
         const letters = ['A', 'B', 'C', 'D'];
-        return NTPC_SHIFTS_DATA.map(s => {
+        return ntpcList.map(s => {
           const sLbl = (typeof window.formatNtpcShiftLabel === 'function') ? window.formatNtpcShiftLabel(s.time) : (s.time || '');
           return {
             id: 'ntpc-shift-' + s.shift_id,
@@ -7743,12 +7768,13 @@
     }
     loadNtpcProg();
 
+    window.NTPC_SHIFTS_DATA = NTPC_SHIFTS_DATA;
     let NTPC_ALL_FLAT = [];
     window.rebuildNtpcFlat = function() {
       const arr = [];
       NTPC_SHIFTS_DATA.forEach(s => {
         (s.questions || []).forEach(q => {
-          arr.push(Object.assign({}, q, { shiftDate: s.date, shiftTime: s.time }));
+          arr.push(Object.assign({}, q, { shiftDate: s.date, shiftTime: s.time, _shiftId: s.shift_id }));
         });
       });
       NTPC_ALL_FLAT = arr;
@@ -7889,7 +7915,9 @@
         a: ansIdx,
         s: sHtml,
         si: [],
-        m: metaParts.join(' • ')
+        m: metaParts.join(' • '),
+        _ntpcShiftId: q._shiftId || q.shift_id || null,
+        _ntpcQno: q.qno || null
       };
     }
 
@@ -8194,7 +8222,7 @@
           const mode = btn.dataset.ntpcMode;
           const shift = NTPC_SHIFTS_DATA.find(x => x.shift_id === sid);
           if (!shift) return;
-          const qs = shift.questions.map(q => Object.assign({}, q, { shiftDate: shift.date, shiftTime: shift.time }));
+          const qs = shift.questions.map(q => Object.assign({}, q, { shiftDate: shift.date, shiftTime: shift.time, _shiftId: shift.shift_id }));
           launchNtpcTest({
             id: 'ntpc-shift-' + shift.shift_id,
             num: shift.shift_id,
