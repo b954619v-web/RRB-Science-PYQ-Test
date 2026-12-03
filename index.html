@@ -734,6 +734,7 @@
                 <div class="pb-2.5 mb-2 border-b border-slate-100">
                   <div id="user-name" class="text-xs font-bold text-slate-800 truncate"></div>
                   <div id="cloud-sync-badge" class="text-[11px] font-semibold text-emerald-600 mt-0.5">☁️</div>
+                  <div id="user-login-count" class="text-[11px] font-semibold text-indigo-600 mt-0.5">🔐 लॉग-इन: 0 बार</div>
                 </div>
                 <button id="btn-google-logout" type="button" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-500 text-rose-700 hover:text-white text-xs font-bold transition cursor-pointer">
                   <span>लॉग-आउट</span>
@@ -2704,6 +2705,24 @@
   <script>
     (async function initCloudSyncModule() {
       let currentUser = null;
+      const G_LOGIN_CNT_KEY = 'rp_google_login_count_v1';
+      const G_TOTAL_CNT_KEY = 'rp_google_total_logins_v1';
+
+      function updateGoogleLoginCounterUI(myCnt, totalCnt) {
+        const myEl = document.getElementById('user-login-count');
+        const admMyEl = document.getElementById('admMyGoogleLoginCount');
+        const admTotEl = document.getElementById('admGoogleLoginCount');
+        let mVal = myCnt;
+        let tVal = totalCnt;
+        try {
+          if (mVal === undefined || mVal === null) mVal = Number(localStorage.getItem(G_LOGIN_CNT_KEY) || 0);
+          if (tVal === undefined || tVal === null) tVal = Number(localStorage.getItem(G_TOTAL_CNT_KEY) || 0);
+        } catch (e) {}
+        if (myEl) myEl.textContent = `🔐 लॉग-इन: ${mVal} बार`;
+        if (admMyEl) admMyEl.textContent = `${mVal} बार`;
+        if (admTotEl) admTotEl.textContent = `${Math.max(tVal, mVal)} बार`;
+      }
+      updateGoogleLoginCounterUI();
       function updateOfflineBadge() {
         const isOffline = (navigator.onLine === false);
         const offBadge = document.getElementById("rp-offline-badge");
@@ -3658,6 +3677,33 @@
           const appNeedsUpload = !data.appSettings;
           if (data.appSettings) {
             applyAppSettingsFromCloud(data.appSettings);
+          }
+
+          // Google Login Counter (increment once per browser session)
+          try {
+            const sessKey = 'rp_g_session_counted_' + user.uid;
+            let myCnt = Math.max(Number(localStorage.getItem(G_LOGIN_CNT_KEY) || 0), Number(data.loginCount || 0));
+            let totalCnt = Number(localStorage.getItem(G_TOTAL_CNT_KEY) || 0);
+            const statsRef = doc(db, "public_media", "railpath_stats");
+            let cloudTotal = totalCnt;
+            try {
+              const sSnap = await getDoc(statsRef);
+              if (sSnap.exists()) cloudTotal = Math.max(cloudTotal, Number(sSnap.data().totalGoogleLogins || 0));
+            } catch (e) {}
+            if (!sessionStorage.getItem(sessKey)) {
+              sessionStorage.setItem(sessKey, '1');
+              myCnt += 1;
+              cloudTotal += 1;
+              await setDoc(ref, { loginCount: myCnt, lastLoginAt: Date.now() }, { merge: true });
+              try {
+                await setDoc(statsRef, { totalGoogleLogins: cloudTotal, updatedAt: Date.now() }, { merge: true });
+              } catch (e) {}
+            }
+            localStorage.setItem(G_LOGIN_CNT_KEY, String(myCnt));
+            localStorage.setItem(G_TOTAL_CNT_KEY, String(cloudTotal));
+            updateGoogleLoginCounterUI(myCnt, cloudTotal);
+          } catch (cntErr) {
+            console.warn("Login counter sync warning:", cntErr);
           }
 
           if (hasOfflineDirty || Object.keys(state.progress).length > Object.keys(cloudProgress).length || stNeedsUpload || ntpcNeedsUpload || appNeedsUpload) {
@@ -4825,6 +4871,16 @@
     </header>
 
     <main class="max-w-4xl mx-auto px-4 py-4 space-y-4">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-white rounded-xl border border-indigo-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-xs">
+          <span class="text-xs font-semibold text-slate-600">🔐 कुल Google लॉग-इन</span>
+          <span id="admGoogleLoginCount" class="text-sm sm:text-base font-extrabold text-indigo-700">0</span>
+        </div>
+        <div class="bg-white rounded-xl border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-xs">
+          <span class="text-xs font-semibold text-slate-600">👤 आपका लॉग-इन</span>
+          <span id="admMyGoogleLoginCount" class="text-sm sm:text-base font-extrabold text-emerald-700">0</span>
+        </div>
+      </div>
       <!-- Admin Tabs -->
       <div class="flex flex-wrap gap-2">
         <button type="button" data-admin-tab="html" class="admin-tab-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer">🌐 HTML सेक्शन</button>
@@ -5999,8 +6055,65 @@
       const viewerDlLink = document.getElementById('pdfViewerDownloadLink');
       const viewerOpenTabLink = document.getElementById('pdfViewerOpenTabLink');
 
+      const ADMIN_LAST_ACTIVE_KEY = 'railpath_admin_last_active_v1';
+      const ADMIN_INACTIVITY_MS = 60 * 60 * 1000; // 1 hour
       let isAdminUnlocked = false;
-      try { isAdminUnlocked = localStorage.getItem(ADMIN_UNLOCKED_KEY) === '1'; } catch (e) {}
+      try {
+        if (localStorage.getItem(ADMIN_UNLOCKED_KEY) === '1') {
+          const lastAct = Number(localStorage.getItem(ADMIN_LAST_ACTIVE_KEY) || 0);
+          if (lastAct > 0 && (Date.now() - lastAct) <= ADMIN_INACTIVITY_MS) {
+            isAdminUnlocked = true;
+          } else {
+            localStorage.removeItem(ADMIN_UNLOCKED_KEY);
+            localStorage.removeItem(ADMIN_LAST_ACTIVE_KEY);
+          }
+        }
+      } catch (e) {}
+
+      let _lastTouchSave = 0;
+      function touchAdminActivity(force) {
+        if (!isAdminUnlocked) return;
+        const now = Date.now();
+        if (!force && (now - _lastTouchSave) < 15000) return;
+        _lastTouchSave = now;
+        try { localStorage.setItem(ADMIN_LAST_ACTIVE_KEY, String(now)); } catch (e) {}
+      }
+
+      function showAdminLogoutToast(msg) {
+        let t = document.getElementById('rpAdminAutoLogoutToast');
+        if (!t) {
+          t = document.createElement('div');
+          t.id = 'rpAdminAutoLogoutToast';
+          t.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999] px-4 py-2.5 rounded-xl bg-slate-900/95 text-white text-xs font-semibold shadow-lg text-center max-w-xs';
+          document.body.appendChild(t);
+        }
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 4500);
+      }
+
+      function autoLockAdminIfExpired() {
+        if (!isAdminUnlocked) return;
+        let lastAct = 0;
+        try { lastAct = Number(localStorage.getItem(ADMIN_LAST_ACTIVE_KEY) || 0); } catch (e) {}
+        if (!lastAct || (Date.now() - lastAct) > ADMIN_INACTIVITY_MS) {
+          isAdminUnlocked = false;
+          try {
+            localStorage.removeItem(ADMIN_UNLOCKED_KEY);
+            localStorage.removeItem(ADMIN_LAST_ACTIVE_KEY);
+          } catch (e) {}
+          updateAdminUI();
+          if (typeof window.closeAdminPanel === 'function' && adminView && !adminView.classList.contains('hidden')) {
+            window.closeAdminPanel();
+          }
+          showAdminLogoutToast('⏱️ 1 घंटे निष्क्रिय रहने के कारण Admin स्वतः लॉग-आउट हो गया।');
+        }
+      }
+
+      ['click', 'keydown', 'touchstart', 'scroll'].forEach(ev => {
+        document.addEventListener(ev, () => touchAdminActivity(false), { passive: true });
+      });
+      setInterval(autoLockAdminIfExpired, 30000);
       let pinModalMode = 'unlock'; // 'unlock' | 'change'
       let afterUnlockAction = null;
       let pendingDeleteId = null;
@@ -6247,7 +6360,7 @@
       adminToggleBtn?.addEventListener('click', () => {
         if (isAdminUnlocked) {
           isAdminUnlocked = false;
-          try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); } catch (e) {}
+          try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); localStorage.removeItem(ADMIN_LAST_ACTIVE_KEY); } catch (e) {}
           updateAdminUI();
         } else { openPinModal('unlock'); }
       });
@@ -6281,6 +6394,7 @@
           const cb = afterUnlockAction;
           isAdminUnlocked = true;
           try { localStorage.setItem(ADMIN_UNLOCKED_KEY, '1'); } catch (e) {}
+          touchAdminActivity(true);
           closePinModal();
           updateAdminUI();
           if (typeof cb === 'function') cb();
@@ -7301,7 +7415,7 @@
       document.getElementById('backFromAdminBtn')?.addEventListener('click', window.closeAdminPanel);
       document.getElementById('adminLockNowBtn')?.addEventListener('click', () => {
         isAdminUnlocked = false;
-        try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); } catch (e) {}
+        try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); localStorage.removeItem(ADMIN_LAST_ACTIVE_KEY); } catch (e) {}
         updateAdminUI();
         window.closeAdminPanel();
       });
@@ -7331,7 +7445,7 @@
         if (!isAdminUnlocked) return;
         e.stopPropagation();
         isAdminUnlocked = false;
-        try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); } catch (err) {}
+        try { localStorage.removeItem(ADMIN_UNLOCKED_KEY); localStorage.removeItem(ADMIN_LAST_ACTIVE_KEY); } catch (err) {}
         updateAdminUI();
         if (adminView && !adminView.classList.contains('hidden')) window.closeAdminPanel();
       });
