@@ -1340,6 +1340,51 @@
         newExtras.sort((a, b) => a.idx - b.idx);
         t.questions = baseList.filter(q => !q._rpDeleted).concat(newExtras.map(x => x.qObj));
       });
+      if (typeof NTPC_SHIFTS_DATA !== 'undefined' && Array.isArray(NTPC_SHIFTS_DATA)) {
+        const letters = ['A', 'B', 'C', 'D'];
+        NTPC_SHIFTS_DATA.forEach((s) => {
+          if (!s._origQuestions) {
+            s._origQuestions = (s.questions || []).map((q, idx) => Object.assign({}, q, {
+              opts: q.opts ? Object.assign({}, q.opts) : {},
+              _origIdx: idx
+            }));
+          }
+          const baseList = s._origQuestions.map(q => Object.assign({}, q, {
+            opts: q.opts ? Object.assign({}, q.opts) : {}
+          }));
+          Object.keys(editsMap).forEach((key) => {
+            const ed = editsMap[key];
+            if (!ed || typeof ed !== 'object') return;
+            const parts = key.split('::');
+            let targetQ = null;
+            if (parts.length === 3 && parts[0] === 'ntpc-q' && Number(parts[1]) === s.shift_id) {
+              const qno = Number(parts[2]);
+              targetQ = baseList.find(x => Number(x.qno) === qno);
+            } else if (parts.length === 2 && parts[0] === ('ntpc-shift-' + s.shift_id)) {
+              const qi = parseInt(parts[1], 10);
+              if (qi >= 0 && qi < baseList.length) targetQ = baseList[qi];
+            }
+            if (!targetQ) return;
+            if (ed.deleted) {
+              targetQ._rpDeleted = true;
+            } else {
+              if (typeof ed.q === 'string') targetQ.q = ed.q;
+              if (Array.isArray(ed.o) && ed.o.length) {
+                targetQ.opts = {
+                  A: ed.o[0] || '',
+                  B: ed.o[1] || '',
+                  C: ed.o[2] || '',
+                  D: ed.o[3] || ''
+                };
+              }
+              if (typeof ed.a === 'number' && letters[ed.a]) targetQ.ans = letters[ed.a];
+              if (typeof ed.s === 'string') targetQ.exp = ed.s;
+            }
+          });
+          s.questions = baseList.filter(q => !q._rpDeleted);
+        });
+        if (typeof window.rebuildNtpcFlat === 'function') window.rebuildNtpcFlat();
+      }
     };
     try {
       const savedEdits = JSON.parse(localStorage.getItem('rp_question_edits_v1') || '{}');
@@ -2749,6 +2794,13 @@
               delete state.progress[t.id];
             }
           });
+          if (state.pausedTests) {
+            Object.keys(state.pausedTests).forEach(pk => {
+              const pObj = state.pausedTests[pk];
+              const pt = pObj && TESTS_DATA.find(t => t.id === pObj.id);
+              if (pt && pt.category === cat) delete state.pausedTests[pk];
+            });
+          }
           if (state.pausedTest) {
             const pt = TESTS_DATA.find(t => t.id === state.pausedTest.id);
             if (pt && pt.category === cat) state.pausedTest = null;
@@ -5125,6 +5177,7 @@
             <option value="sm">Science Magnet</option>
             <option value="pyq">PYQ 2025–26</option>
             <option value="notes">Class Notes</option>
+            <option value="ntpc">NTPC PYQ (CEN 06/2025)</option>
           </select>
           <input id="admPrintTestSearch" type="text" placeholder="टेस्ट खोजें..." class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm" />
         </div>
@@ -7077,6 +7130,47 @@
             }
           }
         }
+        if (typeof NTPC_SHIFTS_DATA !== 'undefined' && Array.isArray(NTPC_SHIFTS_DATA)) {
+          const letters = ['A', 'B', 'C', 'D'];
+          const makeNtpcWrap = (shift, qObj, idx) => ({
+            test: {
+              id: 'ntpc-q::' + shift.shift_id,
+              titleHi: `NTPC Shift-${shift.shift_id} (${shift.date})`,
+              titleEn: 'RRB NTPC CEN 06/2025',
+              isNtpcCanonical: true
+            },
+            qIdx: idx,
+            origIdx: qObj.qno,
+            q: {
+              q: qObj.q || '',
+              o: [qObj.opts?.A || '', qObj.opts?.B || '', qObj.opts?.C || '', qObj.opts?.D || ''],
+              a: Math.max(0, letters.indexOf(qObj.ans)),
+              s: qObj.exp || ''
+            }
+          });
+          const mShift = String(r.testId || '').match(/^ntpc-shift-(\d+)$/);
+          if (mShift && typeof r.qIdx === 'number' && r.qIdx >= 0) {
+            const sh = NTPC_SHIFTS_DATA.find(x => x.shift_id === Number(mShift[1]));
+            if (sh && sh.questions && sh.questions[r.qIdx]) {
+              const qObj = sh.questions[r.qIdx];
+              const plain = (qObj.q || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+              if (!snip || plain.includes(snip.slice(0, 20))) {
+                return makeNtpcWrap(sh, qObj, r.qIdx);
+              }
+            }
+          }
+          if (snip) {
+            for (const sh of NTPC_SHIFTS_DATA) {
+              for (let i = 0; i < (sh.questions || []).length; i++) {
+                const qObj = sh.questions[i];
+                const plain = (qObj.q || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+                if (plain.includes(snip)) {
+                  return makeNtpcWrap(sh, qObj, i);
+                }
+              }
+            }
+          }
+        }
         return null;
       }
 
@@ -7109,7 +7203,9 @@
           const edits = JSON.parse(localStorage.getItem('rp_question_edits_v1') || '{}');
           edits[`${test.id}::${targetIdx}`] = { q: newQ, o: newOpts, a: newAns, s: newSol, updatedAt: Date.now(), isNew: Boolean(isNew) };
           localStorage.setItem('rp_question_edits_v1', JSON.stringify(edits));
+          if (window.rpApplyQuestionEdits) window.rpApplyQuestionEdits(edits);
           if (window.rpSyncQuestionEditsToCloud) window.rpSyncQuestionEditsToCloud(edits);
+          if (test.isNtpcCanonical && typeof window.renderNtpcSection === 'function') window.renderNtpcSection();
         } catch (err) {}
 
         // Mark report as resolved
@@ -7241,7 +7337,10 @@
               [NOTICE_KEY]: localStorage.getItem(NOTICE_KEY),
               [REPORTS_KEY]: localStorage.getItem(REPORTS_KEY),
               [PIN_KEY]: localStorage.getItem(PIN_KEY),
-              railpath_custom_syllabus_map_v1: localStorage.getItem('railpath_custom_syllabus_map_v1')
+              railpath_custom_syllabus_map_v1: localStorage.getItem('railpath_custom_syllabus_map_v1'),
+              rrb_ntpc_2026_prog_v1: localStorage.getItem('rrb_ntpc_2026_prog_v1'),
+              rp_question_edits_v1: localStorage.getItem('rp_question_edits_v1'),
+              rp_custom_tests_v1: localStorage.getItem('rp_custom_tests_v1')
             },
             pdfs: pdfSerialized,
             htmlSections: htmlSecs
@@ -7339,11 +7438,40 @@
         try { localStorage.setItem(SYLLABUS_MAP_KEY, JSON.stringify(m)); } catch (e) {}
         if (window.saveProgressToCloud) window.saveProgressToCloud();
       }
+      function getNtpcPrintableTests() {
+        if (typeof NTPC_SHIFTS_DATA === 'undefined' || !Array.isArray(NTPC_SHIFTS_DATA)) return [];
+        const letters = ['A', 'B', 'C', 'D'];
+        return NTPC_SHIFTS_DATA.map(s => {
+          const sLbl = (typeof window.formatNtpcShiftLabel === 'function') ? window.formatNtpcShiftLabel(s.time) : (s.time || '');
+          return {
+            id: 'ntpc-shift-' + s.shift_id,
+            category: 'ntpc',
+            titleHi: `NTPC Shift-${s.shift_id} — ${s.date} (${sLbl})`,
+            titleEn: 'RRB NTPC CEN 06/2025 CBT-1',
+            subject: 'Maths, Reasoning, GK & GS, Computer',
+            questions: (s.questions || []).map(q => {
+              if (typeof window.convertNtpcQuestion === 'function') {
+                return window.convertNtpcQuestion(Object.assign({}, q, { shiftDate: s.date, shiftTime: s.time }));
+              }
+              return {
+                q: escHtml(q.q || ''),
+                o: [escHtml(q.opts?.A || ''), escHtml(q.opts?.B || ''), escHtml(q.opts?.C || ''), escHtml(q.opts?.D || '')],
+                a: Math.max(0, letters.indexOf(q.ans)),
+                s: escHtml(q.exp || ''),
+                si: [],
+                qi: []
+              };
+            })
+          };
+        });
+      }
+
       function populateTestSelect(selectEl, catFilter, query) {
         if (!selectEl || typeof TESTS_DATA === 'undefined') return;
         const q = (query || '').trim().toLowerCase();
         const map = loadCustomSyllabusMap();
-        const filtered = TESTS_DATA.filter(t => {
+        const allTests = TESTS_DATA.concat(getNtpcPrintableTests());
+        const filtered = allTests.filter(t => {
           if (catFilter && catFilter !== 'all' && t.category !== catFilter) return false;
           if (q && !(t.titleHi || '').toLowerCase().includes(q) && !(t.titleEn || '').toLowerCase().includes(q) && !(t.subject || '').toLowerCase().includes(q)) return false;
           return true;
@@ -7378,7 +7506,7 @@
       function buildPrintablePaperHtml() {
         const tid = document.getElementById('admPrintTestSelect')?.value;
         if (!tid || typeof TESTS_DATA === 'undefined') return null;
-        const test = TESTS_DATA.find(x => x.id === tid);
+        const test = TESTS_DATA.find(x => x.id === tid) || getNtpcPrintableTests().find(x => x.id === tid);
         if (!test) return null;
         const mode = document.getElementById('admPrintModeSelect')?.value || 'practice';
         const cols = document.getElementById('admPrintLayoutSelect')?.value || '1';
@@ -7423,6 +7551,9 @@
           .sol ul { margin: 1px 0 !important; padding-left: 14px !important; }
           .sol li { margin: 0 !important; padding: 0 !important; }
           .imgs img { max-width: 180px; max-height: 100px; margin-top: 2px; border: 1px solid #cbd5e1; border-radius: 3px; }
+          .rp-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-size: 0.85em; }
+          .rp-frac .rp-num { border-bottom: 1px solid currentColor; padding: 0 2px; }
+          .rp-frac .rp-den { padding: 0 2px; }
           .ans-key { margin-top: 10px; padding-top: 6px; border-top: 1.5px solid #1e293b; break-inside: avoid; }
           .ans-key h3 { margin: 0 0 5px; font-size: 12px; }
           .key-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px 6px; font-size: 10px; }
@@ -7612,12 +7743,17 @@
     }
     loadNtpcProg();
 
-    const NTPC_ALL_FLAT = [];
-    NTPC_SHIFTS_DATA.forEach(s => {
-      (s.questions || []).forEach(q => {
-        NTPC_ALL_FLAT.push(Object.assign({}, q, { shiftDate: s.date, shiftTime: s.time }));
+    let NTPC_ALL_FLAT = [];
+    window.rebuildNtpcFlat = function() {
+      const arr = [];
+      NTPC_SHIFTS_DATA.forEach(s => {
+        (s.questions || []).forEach(q => {
+          arr.push(Object.assign({}, q, { shiftDate: s.date, shiftTime: s.time }));
+        });
       });
-    });
+      NTPC_ALL_FLAT = arr;
+    };
+    window.rebuildNtpcFlat();
 
     let ntpcSubTab = 'dates';
     let ntpcActiveSubj = 'Maths';
@@ -7757,6 +7893,12 @@
       };
     }
 
+    window.convertNtpcQuestion = convertNtpcQuestion;
+    window.formatNtpcShiftLabel = formatNtpcShiftLabel;
+    try {
+      const ntpcSavedEdits = JSON.parse(localStorage.getItem('rp_question_edits_v1') || '{}');
+      if (window.rpApplyQuestionEdits) window.rpApplyQuestionEdits(ntpcSavedEdits);
+    } catch (e) {}
     function launchNtpcTest(cfg) {
       const converted = cfg.questions.map(convertNtpcQuestion);
       const testObj = {
@@ -8390,6 +8532,14 @@
       }, false);
     };
     window.resetNtpcProg = function(skipCloud) {
+      if (typeof state !== 'undefined' && state.pausedTests) {
+        Object.keys(state.pausedTests).forEach(pk => {
+          if (pk.startsWith('ntpc')) delete state.pausedTests[pk];
+        });
+      }
+      if (typeof state !== 'undefined' && state.pausedTest && String(state.pausedTest.id || '').startsWith('ntpc')) {
+        state.pausedTest = null;
+      }
       ntpcProg = { testsDone: 0, attempted: 0, correct: 0, bestFull: 0, completedShifts: {}, completedMiniSets: {} };
       saveNtpcProg(Boolean(skipCloud));
       if (state.categoryFilter === 'ntpc' && typeof window.renderNtpcSection === 'function') {
