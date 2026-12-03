@@ -688,9 +688,9 @@
       <!-- Sidebar Footer User Card -->
       <div class="p-3 border-t border-slate-200/80">
         <div class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl bg-slate-50 border border-slate-200/70">
-          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0">BK</div>
+          <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm shrink-0" id="sbProfileInitials">RP</div>
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-slate-800 truncate">Balkrishna Kushwaha</div>
+            <div id="sbProfileName" class="text-xs font-bold text-slate-800 truncate">Railway Aspirant</div>
             <div class="text-[10px] text-slate-500">RRB Science Aspirant</div>
           </div>
         </div>
@@ -764,7 +764,7 @@
         <section id="analyticsPanel" class="hidden bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
           <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">📊 Balkrishna Kushwaha — विषय-वार प्रदर्शन एवं विश्लेषण</h2>
+              <h2 id="analyticsHeadingTitle" class="text-base sm:text-lg font-bold text-slate-900">📊 विषय-वार प्रदर्शन एवं विश्लेषण</h2>
               <p class="text-xs text-slate-500 mt-0.5">आपके पूर्ण किए गए टेस्ट के आधार पर विषय-वार सटीकता, मजबूत और कमजोर अध्याय</p>
             </div>
             <button id="closeAnalyticsBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold cursor-pointer">✕ बंद करें</button>
@@ -774,7 +774,7 @@
 
         <div id="homeDashboardOverview" class="space-y-3 sm:space-y-4">
         <!-- Welcome Greeting -->
-        <h1 class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">Welcome back, Balkrishna 👋</h1>
+        <h1 id="homeWelcomeHeading" class="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight">Welcome Back 👋</h1>
 
         <!-- Hero Banner -->
         <div class="overflow-hidden rounded-2xl shadow-md border border-slate-200/70 bg-white">
@@ -3628,6 +3628,17 @@
         profileBox.classList.remove("hidden");
         profileBox.classList.add("flex");
         const displayName = user.displayName || user.email || "User";
+        const firstName = displayName.trim().split(/\s+/)[0] || displayName;
+        const welcomeEl = document.getElementById('homeWelcomeHeading');
+        if (welcomeEl) welcomeEl.textContent = `Welcome Back, ${displayName} 👋`;
+        const anaEl = document.getElementById('analyticsHeadingTitle');
+        if (anaEl) anaEl.textContent = `📊 ${displayName} — विषय-वार प्रदर्शन एवं विश्लेषण`;
+        const sbNameEl = document.getElementById('sbProfileName');
+        if (sbNameEl) sbNameEl.textContent = displayName;
+        const sbSubEl = document.getElementById('sbProfileSub');
+        if (sbSubEl) sbSubEl.textContent = user.email || 'RRB Exam Prep';
+        const sbInitEl = document.getElementById('sbProfileInitials');
+        if (sbInitEl) sbInitEl.textContent = displayName.trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'U';
         userNameEl.textContent = displayName;
         if (userAvatarFallback) userAvatarFallback.textContent = displayName.trim().charAt(0).toUpperCase() || "U";
         if (user.photoURL) {
@@ -3736,6 +3747,16 @@
         updateOfflineBadge();
         profileBox.classList.add("hidden");
         profileBox.classList.remove("flex");
+        const welcomeEl = document.getElementById('homeWelcomeHeading');
+        if (welcomeEl) welcomeEl.textContent = 'Welcome Back 👋';
+        const anaEl = document.getElementById('analyticsHeadingTitle');
+        if (anaEl) anaEl.textContent = '📊 विषय-वार प्रदर्शन एवं विश्लेषण';
+        const sbNameEl = document.getElementById('sbProfileName');
+        if (sbNameEl) sbNameEl.textContent = 'Railway Aspirant';
+        const sbSubEl = document.getElementById('sbProfileSub');
+        if (sbSubEl) sbSubEl.textContent = 'RRB Exam Prep';
+        const sbInitEl = document.getElementById('sbProfileInitials');
+        if (sbInitEl) sbInitEl.textContent = 'RP';
       }
     });
     }
@@ -3957,6 +3978,17 @@
       }
 
       document.addEventListener('keydown', (e) => {
+        const revPageEl = document.getElementById('reviewPageView');
+        if (revPageEl && !revPageEl.classList.contains('hidden')) {
+          if (e.key === 'Enter' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            document.getElementById('revNextBtn')?.click();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            document.getElementById('revPrevBtn')?.click();
+          }
+          return;
+        }
         if (!isTestViewActive()) return;
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -3974,6 +4006,10 @@
             renderQuestion();
             renderPalette();
           }
+        } else if (key === 'Enter') {
+          e.preventDefault();
+          const nb = document.getElementById('nextBtn');
+          if (nb) nb.click();
         } else if (key === 'ArrowRight') {
           if (state.currentIdx < state.activeTest.questions.length - 1) {
             e.preventDefault();
