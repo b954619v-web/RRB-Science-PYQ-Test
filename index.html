@@ -2,11 +2,13 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>RailPath</title>
   <style id="rp-offline-css">
     *,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e2e8f0;}
+    html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;}
     body{margin:0;line-height:1.5;}
+    button,a,input,select,textarea{touch-action:manipulation;}
     button,input,select,textarea{font-family:inherit;font-size:100%;color:inherit;}
     .space-y-2>*+*{margin-top:0.5rem;}
     .space-y-2\.5>*+*{margin-top:0.625rem;}
@@ -2562,11 +2564,7 @@
       document.getElementById('saveAndBackBtn').addEventListener('click', pauseAndBackToHome);
       document.getElementById('resumeBannerBtn').addEventListener('click', resumeSavedPausedTest);
       document.getElementById('discardPausedBtn').addEventListener('click', () => {
-        if (state.pausedTest && state.pausedTests) {
-          delete state.pausedTests[getPausedKey(state.pausedTest.id, state.pausedTest.practiceMode)];
-        }
-        const remKeys = Object.keys(state.pausedTests || {});
-        state.pausedTest = remKeys.length > 0 ? state.pausedTests[remKeys[remKeys.length - 1]] : null;
+        state.pausedTest = null;
         saveProgress();
         renderHome();
       });
